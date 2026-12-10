@@ -2,57 +2,94 @@
 
 Gift lists for weddings and birthdays. A celebrant makes one list and shares a link; guests can **order an item** (delivered to the celebrant's door), **chip in money** to a fund, or **grant a wish**, and pay with MTN MoMo, Airtel Money or card.
 
-This is the first version: the front end of every screen, built with plain HTML, CSS and JavaScript, with sample data. There is no backend, real payment or login yet.
+- **Front end:** plain HTML, CSS and JavaScript in `public/`
+- **Backend:** Node.js + Express in `server/`
+- **Database:** SQLite (one file, `data/tamo.db`)
 
-## Pages
+> **New to backends?** Read [docs/BACKEND.md](docs/BACKEND.md) — a guided tour of how this one works, with exercises.
 
-| Page | File | What it does |
-| --- | --- | --- |
-| Home | `index.html` | Explains tamo and leads to creating a list |
-| Create your list | `create.html` | Pick wedding or birthday, add details and gifts |
-| Registry (guest view) | `registry.html?list=aline-eric` | Sample wedding registry with filters |
-| Wishlist (guest view) | `registry.html?list=keza-25` | Sample birthday wishlist with a money gift |
-| Checkout | `checkout.html?list=…&gift=…` | Choose an amount and payment method |
-| Gift sent | `success.html` | Confirmation after paying |
-| Dashboard | `dashboard.html` | What the celebrant sees: money raised, sharing, recent gifts |
+## Run it on your computer
 
-## Run it
-
-No build step. Either open `index.html` in a browser, or serve the folder so links behave like a real site:
+You need [Node.js](https://nodejs.org) 22.13 or newer (the current LTS is fine). The database is built into Node, so there is nothing else to install.
 
 ```bash
-python3 -m http.server 8000
-# then open http://localhost:8000
+npm install      # download the packages (once)
+npm run dev      # start the server; it restarts when you change a file
 ```
 
-To publish it for free, turn on **GitHub Pages** (Settings → Pages → Deploy from branch → `main` / root).
+Open http://localhost:3000. The first start creates the database and adds two sample lists:
+
+- Wedding: http://localhost:3000/aline-eric
+- Birthday: http://localhost:3000/keza
+
+Demo log-in for the dashboard: **aline@example.com** / **tamo-demo-123** (or **keza@example.com**, same password).
+
+| Command | What it does |
+| --- | --- |
+| `npm start` | Start the server |
+| `npm run dev` | Start and restart on every change |
+| `npm test` | Run the automated API tests |
+| `npm run reset` | Delete all data and add the samples again |
+
+## What works
+
+- Guests open a list at its own link (`/aline-eric`), filter gifts, buy items, chip in to funds, send money gifts and offer to grant wishes.
+- Items can only be bought once; group gifts close when fully funded.
+- Celebrants sign up, create a list, share it (link, WhatsApp) and see a dashboard of money raised, gifts and messages, and mark gifts as thanked.
+- The home address is never sent to guests. Guests can hide their amount.
+
+**Payments are simulated.** Every payment succeeds, except phone numbers ending in `0000`, which fail so you can see the error. See `server/lib/payments.js` for how real mobile money will plug in.
+
+## API
+
+| Method | Path | Who | What |
+| --- | --- | --- | --- |
+| GET | `/api/lists/:slug` | anyone | A list with its gifts and progress |
+| POST | `/api/lists` | logged in | Create a list |
+| POST | `/api/lists/:slug/contributions` | anyone | Give a gift (pay) |
+| POST | `/api/lists/:slug/wishes/:giftId` | anyone | Offer to grant a wish |
+| POST | `/api/auth/signup` · `/login` · `/logout` | anyone | Accounts |
+| GET | `/api/auth/me` | anyone | Who is logged in |
+| GET | `/api/me/dashboard` | logged in | Stats and recent gifts for my list |
+| POST | `/api/me/contributions/:id/thank` | logged in | Mark a gift as thanked |
 
 ## Project structure
 
 ```
-index.html  create.html  registry.html  checkout.html  success.html  dashboard.html
-css/styles.css   design tokens (colors, type, spacing) and all components
-js/app.js        shared helpers: icons, money formatting, toasts, sharing
-js/data.js       sample lists and gifts — edit this to change the content
-js/registry.js   renders a wedding or birthday list
-js/checkout.js   amount, payment method and validation
-js/create.js     list builder
-js/dashboard.js  celebrant dashboard
+public/              the website (what the browser downloads)
+  *.html             one file per page
+  css/styles.css     all styles
+  js/app.js          shared helpers, including api() for talking to the server
+  js/<page>.js       the code for each page
+server/
+  index.js           starts the server
+  app.js             builds the Express app: pages, API routes, errors
+  db.js              opens the database
+  schema.sql         the database tables
+  models.js          every database query
+  seed.js            sample data
+  routes/            API routes: auth.js, lists.js, me.js
+  lib/               auth (passwords, sessions), validation, payments, errors
+test/api.test.js     automated tests
+docs/BACKEND.md      learning guide
 ```
 
-## Design
+## Put it online
 
-- Colors: raspberry `#C2255C` (main action), plum `#2B1A33` (text, dark cards), marigold `#FFD27A` (highlights).
-- Type: Bricolage Grotesque for headings, Inter for text (Google Fonts).
-- Mobile-first: most guests open the link from WhatsApp on a phone. Every tap target is at least 44px.
-- One main (raspberry) button per screen.
+GitHub Pages can only host static files, so the backend needs a Node.js host. The repo includes `render.yaml` for [Render](https://render.com):
+
+1. Sign in to Render with GitHub → **New → Blueprint** → pick this repo.
+2. Render reads `render.yaml`, installs, and starts the server.
+
+**Important:** on Render's free plan the disk is wiped on every deploy, so the SQLite data resets. That's fine for testing. For real users, either add a Render persistent disk (paid) and set `DATABASE_FILE` to a path on it, or move to PostgreSQL (see the guide).
 
 ## Next steps
 
-- [ ] Backend and database to save lists and gifts (each list gets a real link)
-- [ ] Accounts for celebrants
-- [ ] Mobile money and card payments through a payment provider
-- [ ] Shop partners and delivery
+- [ ] Real payments (MTN MoMo, Airtel Money, card) through a provider, with webhooks
+- [ ] Photo uploads for covers and profiles
+- [ ] Edit a list after creating it (add, remove, reorder gifts)
+- [ ] Withdrawals to mobile money
+- [ ] Shop partners and delivery tracking
 - [ ] Thank-you notes by SMS or WhatsApp
-- [ ] Empty states and payment-failed screens
-- [ ] Set the service fee (shown as `[YOUR FEE]` for now)
+- [ ] Password reset by email
+- [ ] Set the service fee (shown as `[YOUR FEE]`)

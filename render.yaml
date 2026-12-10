@@ -1,0 +1,15 @@
+# Render deployment (https://render.com/docs/blueprint-spec)
+# Free plan note: the disk resets on each deploy, so SQLite data is temporary.
+services:
+  - type: web
+    name: tamo
+    runtime: node
+    plan: free
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: NODE_VERSION
+        value: "22"

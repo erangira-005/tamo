@@ -6,7 +6,7 @@
   <title>Gift sent · tamo</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="/css/styles.css">
 </head>
 <body>
   <header class="topbar container" style="justify-content: flex-end;">
@@ -51,32 +51,32 @@
     </div>
   </main>
 
-  <script src="js/app.js"></script>
-  <script src="js/data.js"></script>
+  <script src="/js/app.js"></script>
   <script>
-    // Reads the gift saved by checkout.js. Falls back to a sample if opened directly.
-    const saved = JSON.parse(sessionStorage.getItem('tamo:lastGift') || 'null') || {
-      listId: 'aline-eric', giftId: 'fridge', giftName: 'Double-door fridge',
-      amount: 25000, method: 'MTN MoMo', reference: 'TM-SAMPLE',
-    };
-    const list = getList(saved.listId);
-    const gift = list.gifts.find((g) => g.id === saved.giftId);
-    document.getElementById('thanks-text').textContent =
-      `${list.names} will get your gift${gift ? ` toward the ${gift.name.toLowerCase()}` : ''}, along with your message.`;
-    document.getElementById('r-amount').textContent = rwf(saved.amount);
-    document.getElementById('r-gift').textContent = saved.giftName;
-    document.getElementById('r-method').textContent = saved.method;
-    document.getElementById('r-ref').textContent = saved.reference;
-    document.getElementById('back-to-list').href = `registry.html?list=${list.id}`;
-    document.getElementById('close-link').href = `registry.html?list=${list.id}`;
+    // Shows the gift saved by checkout.js after the server accepted it.
+    const saved = JSON.parse(sessionStorage.getItem('tamo:lastGift') || 'null');
+    if (!saved) {
+      pageMessage(document.querySelector('main'), 'Nothing to show', 'This page appears after you give a gift.');
+    } else {
+      const { list, gift } = saved;
+      document.getElementById('thanks-text').textContent = list.type === 'wedding'
+        ? `${list.names} will get your gift${gift ? ` toward the ${gift.name.toLowerCase()}` : ''}, along with your message.`
+        : `${list.names} will get your gift, along with your message.`;
+      document.getElementById('r-amount').textContent = rwf(saved.amount);
+      document.getElementById('r-gift').textContent = saved.giftName;
+      document.getElementById('r-method').textContent = saved.method;
+      document.getElementById('r-ref').textContent = saved.reference;
+      document.getElementById('back-to-list').href = `/${list.slug}`;
+      document.getElementById('close-link').href = `/${list.slug}`;
 
-    if (gift && (gift.kind === 'fund' || gift.kind === 'group')) {
-      const target = gift.goal ?? gift.price;
-      const raised = gift.raised + saved.amount;
-      document.getElementById('r-progress').hidden = false;
-      document.getElementById('r-progress-title').textContent = `${gift.name} now`;
-      document.getElementById('r-bar').style.width = `${percent(raised, target)}%`;
-      document.getElementById('r-progress-text').textContent = `${fmt(raised)} of ${rwf(target)} · ${gift.givers + 1} ${list.type === 'wedding' ? 'guests' : 'friends'}`;
+      if (gift && (gift.kind === 'fund' || gift.kind === 'group')) {
+        const target = gift.goal ?? gift.price;
+        document.getElementById('r-progress').hidden = false;
+        document.getElementById('r-progress-title').textContent = `${gift.name} now`;
+        document.getElementById('r-bar').style.width = `${percent(gift.raised, target)}%`;
+        document.getElementById('r-progress-text').textContent =
+          `${fmt(gift.raised)} of ${rwf(target)} · ${gift.givers} ${list.type === 'wedding' ? 'guests' : 'friends'}`;
+      }
     }
   </script>
 </body>

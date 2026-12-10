@@ -1,27 +1,27 @@
 /* Registry page: shows one wedding or birthday list to guests.
-   URL: registry.html?list=aline-eric  or  registry.html?list=keza-25 */
+   Opened as /aline-eric (pretty link) or registry.html?list=aline-eric.
+   The list comes from the backend: GET /api/lists/:slug */
 
-const list = getList(param('list'));
-const isWedding = list.type === 'wedding';
+let list;
+let isWedding;
 let filter = 'all';
 
-document.title = `${list.headline || list.names} · tamo`;
-
-function checkoutUrl(gift, extra = '') {
-  return `checkout.html?list=${list.id}&gift=${gift.id}${extra}`;
+function checkoutUrl(gift) {
+  return `checkout.html?list=${list.slug}&gift=${gift.id}`;
 }
 
 function giftCard(gift) {
   const tone = `tone-${gift.tone || 'pink'}`;
 
-  if (gift.givenBy) {
+  if (gift.takenBy) {
+    const by = gift.kind === 'group' ? 'Fully funded' : isWedding ? `Gifted by ${esc(gift.takenBy)}` : 'Already gifted';
     return `
       <div class="card gift card-done">
         <div class="thumb tone-grey">${icon(gift.icon, 32, 1.6)}</div>
         <div class="gift-body">
           <strong class="muted">${esc(gift.name)}</strong>
-          <span class="small muted">${rwf(gift.price)}</span>
-          <span class="pill pill-green">${icon('check', 14, 2.5)} ${isWedding ? `Gifted by ${esc(gift.givenBy)}` : 'Already gifted'}</span>
+          <span class="small muted">${rwf(gift.price ?? gift.goal)}</span>
+          <span class="pill pill-green">${icon('check', 14, 2.5)} ${by}</span>
         </div>
       </div>`;
   }
@@ -32,8 +32,13 @@ function giftCard(gift) {
         <div class="thumb ${tone}">${icon(gift.icon, 32, 1.6)}</div>
         <div class="gift-body">
           <strong>${esc(gift.name)}</strong>
-          <span class="small muted">${esc(gift.detail || 'Wish')}</span>
-          <button class="btn btn-soft btn-sm" data-wish="${gift.id}">${isWedding ? 'Offer to help' : 'Grant this wish'}</button>
+          <span class="small muted">${esc(gift.detail || 'Wish · free')}</span>
+          <form class="stack wish-form" data-wish="${gift.id}" style="gap: 8px;" hidden>
+            <label class="visually-hidden" for="wish-name-${gift.id}">Your name</label>
+            <input class="input" id="wish-name-${gift.id}" name="name" placeholder="Your name" required autocomplete="name">
+            <button class="btn btn-primary btn-sm" type="submit" style="align-self: flex-start;">Send my offer</button>
+          </form>
+          <button class="btn btn-soft btn-sm" data-open-wish="${gift.id}">${isWedding ? 'Offer to help' : 'Grant this wish'}</button>
         </div>
       </div>`;
   }
@@ -41,13 +46,14 @@ function giftCard(gift) {
   if (gift.kind === 'group' || gift.kind === 'fund') {
     const target = gift.goal ?? gift.price;
     const label = gift.kind === 'fund' ? `Cash fund · goal ${rwf(target)}` : `${rwf(target)} · Group gift`;
+    const pct = percent(gift.raised, target);
     return `
       <div class="card gift">
         <div class="thumb ${tone}">${icon(gift.icon, 32, 1.6)}</div>
         <div class="gift-body">
           <strong>${esc(gift.name)}</strong>
           <span class="small muted">${label}</span>
-          <div class="bar" role="progressbar" aria-valuenow="${percent(gift.raised, target)}" aria-valuemin="0" aria-valuemax="100" aria-label="${esc(gift.name)} funded"><span style="width: ${percent(gift.raised, target)}%"></span></div>
+          <div class="bar" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100" aria-label="${esc(gift.name)} funded"><span style="width: ${pct}%"></span></div>
           <span class="small muted" style="font-size: 12px;">${fmt(gift.raised)} raised · ${gift.givers} ${isWedding ? 'guests' : 'friends'}</span>
           <a class="btn btn-soft btn-sm" href="${checkoutUrl(gift)}">Chip in</a>
         </div>
@@ -89,7 +95,7 @@ function giftsHtml() {
   const featured = isWedding ? list.gifts.find((g) => g.featured) : null;
   const rest = list.gifts.filter((g) => g !== featured && matchesFilter(g));
   // Taken gifts go to the end so guests see what's still available first.
-  rest.sort((a, b) => Boolean(a.givenBy) - Boolean(b.givenBy));
+  rest.sort((a, b) => Boolean(a.takenBy) - Boolean(b.takenBy));
 
   let html = '';
   if (featured && matchesFilter(featured)) html += featuredFund(featured);
@@ -106,21 +112,22 @@ function moneyGiftHtml() {
       <div class="grid-3" role="group" aria-label="Amount">
         ${[5000, 10000, 20000].map((a) => `<button class="amount" data-amount="${a}" aria-pressed="${a === 10000}">${fmt(a)}</button>`).join('')}
       </div>
-      <a class="btn btn-primary" id="money-btn" href="checkout.html?list=${list.id}&gift=cash&amount=10000">Send 10,000 RWF</a>
+      <a class="btn btn-primary" id="money-btn" href="checkout.html?list=${list.slug}&gift=cash&amount=10000">Send 10,000 RWF</a>
     </section>`;
 }
 
 function headerHtml() {
   const days = daysUntil(list.date);
+  const when = days > 0 ? `${days} days to go` : days === 0 ? 'Today!' : 'Celebrated';
   if (isWedding) {
     return `
       <div class="photo cover" style="margin: 0 -20px; width: calc(100% + 40px);">Couple photo</div>
       <section class="stack" style="padding: 20px 0 24px; gap: 10px;">
         <span class="eyebrow">Wedding registry</span>
         <h1 style="font-size: 36px;">${esc(list.names)}</h1>
-        <p class="muted" style="font-size: 15px;">${niceDate(list.date)} · ${esc(list.city)}</p>
+        <p class="muted" style="font-size: 15px;">${niceDate(list.date)}${list.city ? ` · ${esc(list.city)}` : ''}</p>
         <div class="row" style="flex-wrap: wrap; gap: 8px;">
-          <span class="pill pill-dark">${days} days to go</span>
+          <span class="pill pill-dark">${when}</span>
           ${list.verified ? '<span class="pill pill-green">Verified couple</span>' : ''}
         </div>
         <p style="font-size: 15px; margin-top: 6px;">${esc(list.note)}</p>
@@ -130,8 +137,8 @@ function headerHtml() {
     <section class="stack" style="background: var(--gold-soft); margin: 0 -20px; padding: 12px 20px 28px; align-items: center; text-align: center; gap: 10px;">
       <div class="photo profile-photo">Photo</div>
       <span class="eyebrow" style="color: var(--gold-ink);">Birthday wishlist</span>
-      <h1 style="font-size: 34px;">${esc(list.headline)}</h1>
-      <p style="font-size: 15px; color: #5C4400;">${niceDate(list.date)} · ${days} days to go</p>
+      <h1 style="font-size: 34px;">${esc(list.headline || list.names)}</h1>
+      <p style="font-size: 15px; color: #5C4400;">${niceDate(list.date)} · ${when}</p>
       <p style="font-size: 15px;">${esc(list.note)}</p>
     </section>`;
 }
@@ -143,7 +150,7 @@ function render() {
         ${[['all', 'All'], ['items', 'Home items'], ['funds', 'Funds'], ['wishes', 'Wishes']]
           .map(([key, label]) => `<button class="chip" data-filter="${key}" aria-pressed="${filter === key}">${label}</button>`).join('')}
       </div>`
-    : `<h2 style="font-size: 20px; margin: 24px 0 12px;">My wishlist</h2>`;
+    : '<h2 style="font-size: 20px; margin: 24px 0 12px;">My wishlist</h2>';
 
   root.innerHTML = `
     ${headerHtml()}
@@ -171,20 +178,54 @@ document.addEventListener('click', (e) => {
     document.querySelectorAll('[data-amount]').forEach((b) => b.setAttribute('aria-pressed', b === amount));
     const btn = document.getElementById('money-btn');
     btn.textContent = `Send ${rwf(amount.dataset.amount)}`;
-    btn.href = `checkout.html?list=${list.id}&gift=cash&amount=${amount.dataset.amount}`;
+    btn.href = `checkout.html?list=${list.slug}&gift=cash&amount=${amount.dataset.amount}`;
     return;
   }
 
-  const wish = e.target.closest('[data-wish]');
-  if (wish) {
-    wish.textContent = 'Thank you! We’ll let them know';
-    wish.disabled = true;
-    toast('Your offer was sent');
+  const openWish = e.target.closest('[data-open-wish]');
+  if (openWish) {
+    const form = document.querySelector(`form[data-wish="${openWish.dataset.openWish}"]`);
+    form.hidden = false;
+    openWish.hidden = true;
+    form.querySelector('input').focus();
+  }
+});
+
+// Sending a wish offer: POST /api/lists/:slug/wishes/:giftId
+document.addEventListener('submit', async (e) => {
+  const form = e.target.closest('form[data-wish]');
+  if (!form) return;
+  e.preventDefault();
+  const name = form.elements.name.value.trim();
+  if (!name) return toast('Please add your name');
+  const button = form.querySelector('button');
+  button.disabled = true;
+  try {
+    await api(`/lists/${list.slug}/wishes/${form.dataset.wish}`, { method: 'POST', body: { name } });
+    form.outerHTML = `<span class="pill pill-green">${icon('check', 14, 2.5)} Thank you! We’ll let them know</span>`;
+  } catch (err) {
+    button.disabled = false;
+    toast(err.message);
   }
 });
 
 document.getElementById('share-btn').addEventListener('click', () => {
-  shareLink(window.location.href, `${list.headline || list.names} on tamo`);
+  if (list) shareLink(listUrl(list.slug), `${list.headline || list.names} on tamo`);
 });
 
-render();
+async function load() {
+  const root = document.getElementById('registry');
+  const slug = currentSlug();
+  if (!slug) return pageMessage(root, 'No list here', 'Open the link someone shared with you.');
+  root.innerHTML = '<p class="muted" style="padding: 80px 0; text-align: center;">Loading…</p>';
+  try {
+    ({ list } = await api(`/lists/${encodeURIComponent(slug)}`));
+  } catch (err) {
+    return pageMessage(root, err.status === 404 ? 'We couldn’t find that list' : 'Something went wrong', err.message);
+  }
+  isWedding = list.type === 'wedding';
+  document.title = `${list.headline || list.names} · tamo`;
+  render();
+}
+
+load();
