@@ -6,7 +6,7 @@
   <title>Gift sent · tamo</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/css/styles.css">
+  <link rel="stylesheet" href="css/styles.css">
 </head>
 <body>
   <header class="topbar container" style="justify-content: flex-end;">
@@ -51,7 +51,9 @@
     </div>
   </main>
 
-  <script src="/js/app.js"></script>
+  <script src="js/vendor/supabase.js"></script>
+  <script src="js/config.js"></script>
+  <script src="js/app.js"></script>
   <script>
     // Shows the gift saved by checkout.js after the server accepted it.
     const saved = JSON.parse(sessionStorage.getItem('tamo:lastGift') || 'null');
@@ -66,8 +68,8 @@
       document.getElementById('r-gift').textContent = saved.giftName;
       document.getElementById('r-method').textContent = saved.method;
       document.getElementById('r-ref').textContent = saved.reference;
-      document.getElementById('back-to-list').href = `/${list.slug}`;
-      document.getElementById('close-link').href = `/${list.slug}`;
+      document.getElementById('back-to-list').href = `registry.html?list=${list.slug}`;
+      document.getElementById('close-link').href = `registry.html?list=${list.slug}`;
 
       if (gift && (gift.kind === 'fund' || gift.kind === 'group')) {
         const target = gift.goal ?? gift.price;
