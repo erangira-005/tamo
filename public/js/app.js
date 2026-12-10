@@ -111,4 +111,49 @@ async function shareLink(url, title) {
   }
 }
 
+/**
+ * Talks to the tamo backend. Sends and receives JSON.
+ * Throws an Error with the server's friendly message if something goes wrong,
+ * and error.status set to the HTTP status (401 = not logged in, 404 = not found…).
+ */
+async function api(path, { method = 'GET', body } = {}) {
+  let res;
+  try {
+    res = await fetch(`/api${path}`, {
+      method,
+      headers: body ? { 'Content-Type': 'application/json' } : {},
+      body: body ? JSON.stringify(body) : undefined,
+      credentials: 'same-origin',
+    });
+  } catch (e) {
+    throw Object.assign(new Error('Can’t reach tamo. Check your internet connection.'), { status: 0 });
+  }
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw Object.assign(new Error(data.error || 'Something went wrong.'), { status: res.status });
+  return data;
+}
+
+/** The list's link part, from /aline-eric or registry.html?list=aline-eric */
+function currentSlug() {
+  const fromQuery = param('list');
+  if (fromQuery) return fromQuery;
+  const path = window.location.pathname.replace(/^\/|\.html$|\/$/g, '');
+  return path && !path.includes('/') ? path : null;
+}
+
+/** Full share link for a list, e.g. https://tamo.example/aline-eric */
+function listUrl(slug) {
+  return `${window.location.origin}/${slug}`;
+}
+
+/** Shows a full-page message (used for "not found" and loading errors). */
+function pageMessage(container, title, text, action = '<a class="btn btn-primary" href="/">Go to tamo</a>') {
+  container.innerHTML = `
+    <div class="stack" style="align-items: center; text-align: center; gap: 14px; padding: 80px 0;">
+      <h1 style="font-size: 28px;">${esc(title)}</h1>
+      <p class="muted">${esc(text)}</p>
+      ${action}
+    </div>`;
+}
+
 document.addEventListener('DOMContentLoaded', () => renderIcons());

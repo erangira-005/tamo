@@ -7,12 +7,12 @@
   <meta name="description" content="Make one wishlist for your wedding or birthday. Friends can order an item, chip in money or grant a wish.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="/css/styles.css">
 </head>
 <body>
   <header class="container wide topbar">
     <a class="logo" href="index.html"><i data-icon="gift" data-size="26" data-stroke="2"></i><span>tamo</span></a>
-    <button class="icon-btn" aria-label="Menu"><i data-icon="menu" data-size="24" data-stroke="2"></i></button>
+    <a class="btn btn-soft btn-sm" href="/dashboard.html" id="account-link">Log in</a>
   </header>
 
   <main>
@@ -24,7 +24,7 @@
           <p class="muted">Make one wishlist for your wedding or birthday. Friends can order an item, chip in money or grant a wish — in a few taps.</p>
           <div class="row" style="flex-wrap: wrap; gap: 10px;">
             <a class="btn btn-primary" href="create.html">Create your list</a>
-            <a class="btn btn-soft" href="registry.html?list=aline-eric">See an example</a>
+            <a class="btn btn-soft" href="/aline-eric">See an example</a>
           </div>
         </div>
 
@@ -108,6 +108,12 @@
     </section>
   </main>
 
-  <script src="js/app.js"></script>
+  <script src="/js/app.js"></script>
+  <script>
+    // Logged in? Show "My list" instead of "Log in".
+    api('/auth/me').then(({ user }) => {
+      if (user) document.getElementById('account-link').textContent = 'My list';
+    }).catch(() => {});
+  </script>
 </body>
 </html>

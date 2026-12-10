@@ -1,5 +1,5 @@
-/* Create-a-list page. Keeps the draft in memory and saves it to localStorage
-   when the celebrant taps "Save and get my link". */
+/* Create-a-list page. Keeps the draft in memory, then saves it to the
+   backend with POST /api/lists when the celebrant taps "Save and get my link". */
 
 const STARTERS = {
   wedding: {
@@ -109,24 +109,50 @@ document.getElementById('photo').addEventListener('change', (e) => {
   if (file) document.getElementById('photo-label').textContent = `Photo added: ${file.name}`;
 });
 
-document.getElementById('create-form').addEventListener('submit', (e) => {
+document.getElementById('create-form').addEventListener('submit', async (e) => {
   e.preventDefault();
   const error = document.getElementById('form-error');
+  const show = (msg) => { error.textContent = msg; error.hidden = false; };
   const who = document.getElementById('who').value.trim();
   const date = document.getElementById('date').value;
 
-  if (!who) { error.textContent = `Please fill in “${STARTERS[type].who}”.`; error.hidden = false; return; }
-  if (!date) { error.textContent = 'Please choose the date of your celebration.'; error.hidden = false; return; }
-  if (!gifts.length) { error.textContent = 'Add at least one gift to your list.'; error.hidden = false; return; }
+  if (!who) return show(`Please fill in “${STARTERS[type].who}”.`);
+  if (!date) return show('Please choose the date of your celebration.');
+  if (!gifts.length) return show('Add at least one gift to your list.');
   error.hidden = true;
 
-  localStorage.setItem('tamo:myList', JSON.stringify({
-    type, names: who, date,
-    city: document.getElementById('city').value.trim(),
-    gifts,
-  }));
-  window.location.href = 'dashboard.html?new=1';
+  const button = document.querySelector('button[form="create-form"]');
+  button.disabled = true;
+  button.textContent = 'Saving…';
+  try {
+    // POST /api/lists saves the list and its gifts, and returns the new link.
+    await api('/lists', {
+      method: 'POST',
+      body: {
+        type,
+        names: who,
+        date,
+        city: document.getElementById('city').value.trim(),
+        address: document.getElementById('address').value.trim(),
+        gifts,
+      },
+    });
+    window.location.href = '/dashboard.html?new=1';
+  } catch (err) {
+    if (err.status === 401) {
+      window.location.href = `/login.html?next=${encodeURIComponent('/create.html?type=' + type)}`;
+      return;
+    }
+    show(err.message);
+    button.disabled = false;
+    button.textContent = 'Save and get my link';
+  }
 });
+
+// You need an account to make a list. Not logged in? Go to sign-up first.
+api('/auth/me').then(({ user }) => {
+  if (!user) window.location.replace(`/login.html?next=${encodeURIComponent('/create.html?type=' + type)}`);
+}).catch(() => {});
 
 setType(type);
 renderGifts();
