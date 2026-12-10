@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Create your list · tamo</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <header class="topbar container">
+    <a class="icon-btn" href="index.html" aria-label="Back"><i data-icon="back" data-stroke="2"></i></a>
+    <h1 class="title">Create your list</h1>
+  </header>
+
+  <main class="container" style="padding-bottom: 24px;">
+    <div class="stack" style="gap: 8px; padding: 4px 0 20px;">
+      <div class="progress-steps"><span class="on"></span><span class="on"></span><span></span></div>
+      <span class="small muted" style="font-size: 12px;">Step 2 of 3 · Event details and gifts</span>
+    </div>
+
+    <form id="create-form" class="stack-lg" novalidate>
+      <div class="field">
+        <span class="label" id="type-label">What are you celebrating?</span>
+        <div class="grid-2" role="group" aria-labelledby="type-label">
+          <button type="button" class="type-card" data-type="wedding"><span style="color: var(--accent); display: flex;"><i data-icon="rings" data-size="24"></i></span>Wedding</button>
+          <button type="button" class="type-card" data-type="birthday"><span style="color: #9A6200; display: flex;"><i data-icon="cake" data-size="24"></i></span>Birthday</button>
+        </div>
+      </div>
+
+      <div class="field">
+        <label class="label" for="who" id="who-label">Your names</label>
+        <input class="input" id="who" required>
+      </div>
+
+      <div class="grid-2">
+        <div class="field">
+          <label class="label" for="date">Date</label>
+          <input class="input" id="date" type="date" required>
+        </div>
+        <div class="field">
+          <label class="label" for="city">City</label>
+          <input class="input" id="city" value="Kigali">
+        </div>
+      </div>
+
+      <label class="add-tile" style="min-height: 56px; flex-direction: row; color: var(--accent-dark); font-size: 14px;">
+        <i data-icon="image" data-size="20"></i><span id="photo-label">Add a cover photo</span>
+        <input type="file" id="photo" accept="image/*" class="visually-hidden">
+      </label>
+
+      <section class="stack" aria-labelledby="add-title">
+        <h2 id="add-title" style="font-size: 20px;">Add gifts</h2>
+        <div class="grid-3">
+          <button type="button" class="add-tile" data-add="item"><span class="icon-tile tone-pink" style="width: 40px; height: 40px;"><i data-icon="bag" data-size="20"></i></span>From a shop</button>
+          <button type="button" class="add-tile" data-add="fund"><span class="icon-tile tone-green" style="width: 40px; height: 40px;"><i data-icon="money" data-size="20"></i></span>Cash fund</button>
+          <button type="button" class="add-tile" data-add="wish"><span class="icon-tile tone-gold" style="width: 40px; height: 40px;"><i data-icon="star" data-size="20"></i></span>A wish</button>
+        </div>
+
+        <div class="card stack" id="add-panel" hidden>
+          <strong id="add-panel-title">Add an item</strong>
+          <div class="field">
+            <label class="label" for="new-name">Name</label>
+            <input class="input" id="new-name">
+          </div>
+          <div class="field" id="new-amount-field">
+            <label class="label" for="new-amount" id="new-amount-label">Price (RWF)</label>
+            <input class="input" id="new-amount" inputmode="numeric">
+          </div>
+          <div class="row" style="gap: 8px;">
+            <button type="button" class="btn btn-primary btn-sm" id="add-confirm">Add to list</button>
+            <button type="button" class="btn btn-soft btn-sm" id="add-cancel">Cancel</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="stack" style="gap: 10px;" aria-labelledby="list-title">
+        <span class="label" id="list-title">On your list</span>
+        <div class="card" style="padding: 4px 16px;" id="my-gifts"></div>
+      </section>
+
+      <div class="field">
+        <label class="label" for="address">Delivery address</label>
+        <input class="input" id="address" placeholder="Street, house number, area" autocomplete="street-address">
+        <span class="row small muted" style="align-items: flex-start; gap: 8px;"><i data-icon="lock" data-size="16"></i>Guests never see this. Only the delivery partner does.</span>
+      </div>
+
+      <p id="form-error" class="small" role="alert" style="color: #B0123F; font-weight: 600;" hidden></p>
+    </form>
+  </main>
+
+  <div class="sticky-footer">
+    <div class="container" style="padding: 0;">
+      <button class="btn btn-primary btn-lg btn-block" type="submit" form="create-form">Save and get my link</button>
+    </div>
+  </div>
+
+  <script src="js/app.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/create.js"></script>
+</body>
+</html>

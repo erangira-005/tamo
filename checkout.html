@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Give a gift · tamo</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <header class="topbar container">
+    <a class="icon-btn" id="back-link" href="registry.html" aria-label="Back to the list"><i data-icon="back" data-stroke="2"></i></a>
+    <h1 class="title">Give a gift</h1>
+  </header>
+
+  <main class="container" style="padding-bottom: 40px;">
+    <div class="card row" id="gift-summary" style="gap: 14px; margin: 8px 0 20px;"></div>
+
+    <form id="checkout-form" class="stack-lg" novalidate>
+      <div class="field" id="amount-field">
+        <span class="label" id="amount-label">How much would you like to give?</span>
+        <div class="grid-4" role="group" aria-labelledby="amount-label">
+          <button type="button" class="amount" data-amount="10000">10,000</button>
+          <button type="button" class="amount" data-amount="25000">25,000</button>
+          <button type="button" class="amount" data-amount="50000">50,000</button>
+          <button type="button" class="amount" data-amount="other">Other</button>
+        </div>
+        <div class="field" id="custom-field" hidden>
+          <label class="label" for="custom-amount">Your amount (RWF)</label>
+          <input class="input" id="custom-amount" inputmode="numeric" placeholder="e.g. 15000">
+        </div>
+      </div>
+
+      <div class="field">
+        <label class="label" for="name">Your name</label>
+        <input class="input" id="name" autocomplete="name" required>
+      </div>
+
+      <div class="field">
+        <label class="label" for="message" id="message-label">Message</label>
+        <textarea class="input" id="message" placeholder="Write something warm…"></textarea>
+      </div>
+
+      <label class="check">
+        <input type="checkbox" id="hide-amount" checked>
+        <span id="hide-label">Hide my amount</span>
+      </label>
+
+      <fieldset class="field" style="border: 0; margin: 0; padding: 0;">
+        <legend class="label" style="padding: 0; margin-bottom: 8px;">Pay with</legend>
+        <label class="option"><input type="radio" name="method" value="MTN MoMo" checked><span class="icon-tile tone-gold"><i data-icon="phone" data-size="18"></i></span>MTN MoMo</label>
+        <label class="option"><input type="radio" name="method" value="Airtel Money"><span class="icon-tile tone-pink"><i data-icon="phone" data-size="18"></i></span>Airtel Money</label>
+        <label class="option"><input type="radio" name="method" value="Card"><span class="icon-tile tone-blue"><i data-icon="card" data-size="18"></i></span>Debit or credit card</label>
+      </fieldset>
+
+      <div class="field">
+        <label class="label" for="account" id="account-label">MTN MoMo number</label>
+        <input class="input" id="account" inputmode="tel" placeholder="07X XXX XXXX" required>
+      </div>
+
+      <div class="card stack" style="gap: 10px;">
+        <div class="summary-row"><span class="muted">Gift</span><span id="sum-gift">—</span></div>
+        <div class="summary-row"><span class="muted">Service fee</span><span>[YOUR FEE]</span></div>
+        <hr class="divider">
+        <div class="summary-row" style="font-weight: 600; font-size: 16px;"><span>Total</span><span id="sum-total">—</span></div>
+      </div>
+
+      <p id="form-error" class="small" role="alert" style="color: #B0123F; font-weight: 600;" hidden></p>
+
+      <div class="stack" style="gap: 8px;">
+        <button type="submit" class="btn btn-primary btn-lg btn-block" id="pay-btn">Pay</button>
+        <p class="small muted" id="pay-note" style="text-align: center;">You’ll get a prompt on your phone to confirm with your PIN.</p>
+      </div>
+    </form>
+  </main>
+
+  <script src="js/app.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/checkout.js"></script>
+</body>
+</html>

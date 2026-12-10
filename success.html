@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Gift sent · tamo</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <header class="topbar container" style="justify-content: flex-end;">
+    <a class="icon-btn" id="close-link" href="index.html" aria-label="Close"><i data-icon="close" data-stroke="2"></i></a>
+  </header>
+
+  <main class="container" style="padding-bottom: 40px;">
+    <div class="celebrate" aria-hidden="true">
+      <span class="confetti" style="left: 18%; top: 16%; width: 10px; height: 18px; background: var(--gold); transform: rotate(-24deg);"></span>
+      <span class="confetti" style="left: 28%; top: 64%; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); animation-delay: .1s;"></span>
+      <span class="confetti" style="left: 70%; top: 12%; width: 10px; height: 18px; background: var(--accent); transform: rotate(30deg); animation-delay: .15s;"></span>
+      <span class="confetti" style="left: 78%; top: 60%; width: 12px; height: 12px; background: #2F7D4F; transform: rotate(18deg); animation-delay: .05s;"></span>
+      <span class="confetti" style="left: 14%; top: 80%; width: 12px; height: 6px; background: var(--blue-ink); transform: rotate(40deg); animation-delay: .2s;"></span>
+      <span class="confetti" style="left: 66%; top: 85%; width: 8px; height: 8px; border-radius: 50%; background: var(--gold); animation-delay: .25s;"></span>
+      <div class="badge"><i data-icon="gift" data-size="52" data-stroke="1.6"></i></div>
+    </div>
+
+    <section class="stack" style="align-items: center; text-align: center; gap: 10px; padding: 24px 4px;">
+      <h1 style="font-size: 34px;">Gift sent!</h1>
+      <p class="muted" id="thanks-text">Your gift is on its way, along with your message.</p>
+    </section>
+
+    <div class="card stack" style="padding: 18px; gap: 12px;">
+      <div class="summary-row"><span class="muted">Your gift</span><strong id="r-amount">—</strong></div>
+      <div class="summary-row"><span class="muted">For</span><span id="r-gift">—</span></div>
+      <div class="summary-row"><span class="muted">Paid with</span><span id="r-method">—</span></div>
+      <div class="summary-row"><span class="muted">Reference</span><span id="r-ref">—</span></div>
+      <div id="r-progress" class="stack" style="gap: 8px;" hidden>
+        <hr class="divider">
+        <span class="small" style="font-weight: 600;" id="r-progress-title"></span>
+        <div class="bar"><span id="r-bar"></span></div>
+        <span class="small muted" id="r-progress-text"></span>
+      </div>
+    </div>
+
+    <a class="btn btn-soft btn-lg btn-block" id="back-to-list" href="index.html" style="margin: 20px 0 24px;">Back to the list</a>
+
+    <div class="card card-dark stack" style="padding: 18px; gap: 10px;">
+      <strong style="font-family: var(--font-head); font-size: 19px;">Celebrating something soon?</strong>
+      <p class="muted" style="font-size: 14px;">Make your own wedding or birthday list in a few minutes.</p>
+      <a class="btn btn-primary btn-sm" href="create.html" style="align-self: flex-start;">Create my list</a>
+    </div>
+  </main>
+
+  <script src="js/app.js"></script>
+  <script src="js/data.js"></script>
+  <script>
+    // Reads the gift saved by checkout.js. Falls back to a sample if opened directly.
+    const saved = JSON.parse(sessionStorage.getItem('tamo:lastGift') || 'null') || {
+      listId: 'aline-eric', giftId: 'fridge', giftName: 'Double-door fridge',
+      amount: 25000, method: 'MTN MoMo', reference: 'TM-SAMPLE',
+    };
+    const list = getList(saved.listId);
+    const gift = list.gifts.find((g) => g.id === saved.giftId);
+    document.getElementById('thanks-text').textContent =
+      `${list.names} will get your gift${gift ? ` toward the ${gift.name.toLowerCase()}` : ''}, along with your message.`;
+    document.getElementById('r-amount').textContent = rwf(saved.amount);
+    document.getElementById('r-gift').textContent = saved.giftName;
+    document.getElementById('r-method').textContent = saved.method;
+    document.getElementById('r-ref').textContent = saved.reference;
+    document.getElementById('back-to-list').href = `registry.html?list=${list.id}`;
+    document.getElementById('close-link').href = `registry.html?list=${list.id}`;
+
+    if (gift && (gift.kind === 'fund' || gift.kind === 'group')) {
+      const target = gift.goal ?? gift.price;
+      const raised = gift.raised + saved.amount;
+      document.getElementById('r-progress').hidden = false;
+      document.getElementById('r-progress-title').textContent = `${gift.name} now`;
+      document.getElementById('r-bar').style.width = `${percent(raised, target)}%`;
+      document.getElementById('r-progress-text').textContent = `${fmt(raised)} of ${rwf(target)} · ${gift.givers + 1} ${list.type === 'wedding' ? 'guests' : 'friends'}`;
+    }
+  </script>
+</body>
+</html>
