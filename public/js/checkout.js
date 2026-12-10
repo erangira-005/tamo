@@ -1,8 +1,8 @@
 /* Checkout page.
    URL: checkout.html?list=aline-eric&gift=2           (a gift on the list)
         checkout.html?list=keza&gift=cash&amount=10000  (plain money gift)
-   Loads the list from the API, then sends the gift with
-   POST /api/lists/:slug/contributions */
+   Loads the list from Supabase (get_list), then sends the gift with the
+   give_gift database function. */
 
 let list;
 let gift;
@@ -87,17 +87,15 @@ async function submit(e) {
   button.disabled = true;
   button.textContent = 'Processing…';
   try {
-    const result = await api(`/lists/${list.slug}/contributions`, {
-      method: 'POST',
-      body: {
-        giftId: isCash ? 'cash' : gift.id,
-        amount: isItem ? undefined : value,
-        name,
-        message: document.getElementById('message').value.trim(),
-        hideAmount: document.getElementById('hide-amount').checked,
-        method: method(),
-        account,
-      },
+    const result = await backend.giveGift({
+      slug: list.slug,
+      giftId: isCash ? null : gift.id,
+      amount: isItem ? null : value,
+      name,
+      message: document.getElementById('message').value.trim(),
+      hideAmount: document.getElementById('hide-amount').checked,
+      method: method(),
+      account,
     });
     sessionStorage.setItem('tamo:lastGift', JSON.stringify({ ...result, giftName: gift.name, giverName: name }));
     window.location.href = 'success.html';
@@ -112,7 +110,7 @@ async function load() {
   const main = document.querySelector('main');
   const slug = param('list');
   try {
-    ({ list } = await api(`/lists/${encodeURIComponent(slug || '')}`));
+    list = await backend.getList(slug || '');
   } catch (err) {
     return pageMessage(main, 'We couldn’t find that list', err.message);
   }
@@ -125,17 +123,17 @@ async function load() {
     : list.gifts.find((g) => String(g.id) === param('gift'));
 
   if (!gift || gift.kind === 'wish') {
-    return pageMessage(main, 'Gift not found', 'This gift isn’t on the list any more.', `<a class="btn btn-primary" href="/${list.slug}">Back to the list</a>`);
+    return pageMessage(main, 'Gift not found', 'This gift isn’t on the list any more.', `<a class="btn btn-primary" href="registry.html?list=${list.slug}">Back to the list</a>`);
   }
   if (gift.takenBy) {
-    return pageMessage(main, 'Already gifted', 'Someone got there first! Pick another gift from the list.', `<a class="btn btn-primary" href="/${list.slug}">Back to the list</a>`);
+    return pageMessage(main, 'Already gifted', 'Someone got there first! Pick another gift from the list.', `<a class="btn btn-primary" href="registry.html?list=${list.slug}">Back to the list</a>`);
   }
 
   isItem = gift.kind === 'item';
   // A fixed-price item has a set amount; funds and group gifts let the guest choose.
   amount = isItem ? gift.price : Number(param('amount')) || 25000;
 
-  document.getElementById('back-link').href = `/${list.slug}`;
+  document.getElementById('back-link').href = `registry.html?list=${list.slug}`;
   document.getElementById('message-label').textContent = `Message to ${recipient}`;
   document.getElementById('hide-label').textContent = `Hide my amount from ${recipient}`;
   document.getElementById('gift-summary').innerHTML = summaryHtml();

@@ -111,43 +111,108 @@ async function shareLink(url, title) {
   }
 }
 
-/**
- * Talks to the tamo backend. Sends and receives JSON.
- * Throws an Error with the server's friendly message if something goes wrong,
- * and error.status set to the HTTP status (401 = not logged in, 404 = not found…).
- */
-async function api(path, { method = 'GET', body } = {}) {
-  let res;
-  try {
-    res = await fetch(`/api${path}`, {
-      method,
-      headers: body ? { 'Content-Type': 'application/json' } : {},
-      body: body ? JSON.stringify(body) : undefined,
-      credentials: 'same-origin',
-    });
-  } catch (e) {
-    throw Object.assign(new Error('Can’t reach tamo. Check your internet connection.'), { status: 0 });
+/* ---------- Backend: Supabase ----------
+   The website talks to Supabase directly. Guests call database functions
+   (get_list, give_gift, offer_wish); logged-in celebrants also call
+   create_list, my_dashboard and thank_contribution. See supabase/schema.sql. */
+
+const sb = (() => {
+  const cfg = window.TAMO_CONFIG || {};
+  if (!cfg.SUPABASE_URL || cfg.SUPABASE_URL.includes('YOUR-PROJECT')) {
+    console.error('tamo: add your Supabase URL and key to js/config.js');
+    return null;
   }
-  const data = await res.json().catch(() => ({}));
-  if (!res.ok) throw Object.assign(new Error(data.error || 'Something went wrong.'), { status: res.status });
+  return window.supabase.createClient(cfg.SUPABASE_URL, cfg.SUPABASE_ANON_KEY);
+})();
+
+/** Turns a Supabase error into an Error with a friendly message and an HTTP-like status. */
+function backendError(error) {
+  const status = /^PT\d{3}$/.test(error.code || '') ? Number(error.code.slice(2)) : (error.status || 500);
+  let message = error.message || 'Something went wrong.';
+  if (/Failed to fetch|NetworkError|Load failed/i.test(message)) message = 'Can’t reach tamo. Check your internet connection.';
+  return Object.assign(new Error(message), { status });
+}
+
+/** Calls a database function, e.g. rpc('get_list', { p_slug: 'keza' }). */
+async function rpc(name, args = {}) {
+  if (!sb) throw Object.assign(new Error('tamo isn’t connected to its database yet (see js/config.js).'), { status: 0 });
+  const { data, error } = await sb.rpc(name, args);
+  if (error) throw backendError(error);
   return data;
 }
 
-/** The list's link part, from /aline-eric or registry.html?list=aline-eric */
+const backend = {
+  getList: (slug) => rpc('get_list', { p_slug: slug }),
+
+  giveGift: (g) => rpc('give_gift', {
+    p_slug: g.slug,
+    p_gift_id: g.giftId,          // null for a plain money gift
+    p_amount: g.amount ?? null,
+    p_name: g.name,
+    p_message: g.message || null,
+    p_hide: Boolean(g.hideAmount),
+    p_method: g.method,
+    p_account: g.account,
+  }),
+
+  offerWish: (slug, giftId, name) => rpc('offer_wish', { p_slug: slug, p_gift_id: giftId, p_name: name }),
+  createList: (list) => rpc('create_list', { p_list: list }),
+  dashboard: () => rpc('my_dashboard'),
+  thank: (id) => rpc('thank_contribution', { p_id: id }),
+
+  /** The logged-in user, or null. */
+  async currentUser() {
+    if (!sb) return null;
+    const { data } = await sb.auth.getSession();
+    return data.session ? data.session.user : null;
+  },
+
+  /** Returns { confirmEmail: true } if Supabase wants the email confirmed first. */
+  async signUp(name, email, password) {
+    if (!sb) throw new Error('tamo isn’t connected to its database yet.');
+    if (!name) throw new Error('Name is required.');
+    const { data, error } = await sb.auth.signUp({
+      email,
+      password,
+      options: { data: { name }, emailRedirectTo: new URL('dashboard.html', window.location.href).href },
+    });
+    if (error) throw backendError(error);
+    return { confirmEmail: !data.session };
+  },
+
+  async logIn(email, password) {
+    if (!sb) throw new Error('tamo isn’t connected to its database yet.');
+    const { error } = await sb.auth.signInWithPassword({ email, password });
+    if (error) {
+      const msg = /Invalid login/i.test(error.message) ? 'Wrong email or password.'
+        : /not confirmed/i.test(error.message) ? 'Please confirm your email first (check your inbox).'
+          : error.message;
+      throw Object.assign(new Error(msg), { status: 401 });
+    }
+  },
+
+  async logOut() {
+    if (sb) await sb.auth.signOut();
+  },
+};
+
+/** The list's link part from registry.html?list=aline-eric */
 function currentSlug() {
-  const fromQuery = param('list');
-  if (fromQuery) return fromQuery;
-  const path = window.location.pathname.replace(/^\/|\.html$|\/$/g, '');
-  return path && !path.includes('/') ? path : null;
+  return param('list');
 }
 
-/** Full share link for a list, e.g. https://tamo.example/aline-eric */
+/** Folder the site lives in, e.g. "/tamo/" on GitHub Pages or "/" locally. */
+function basePath() {
+  return window.location.pathname.replace(/[^/]*$/, '');
+}
+
+/** Full share link for a list. */
 function listUrl(slug) {
-  return `${window.location.origin}/${slug}`;
+  return `${window.location.origin}${basePath()}registry.html?list=${slug}`;
 }
 
 /** Shows a full-page message (used for "not found" and loading errors). */
-function pageMessage(container, title, text, action = '<a class="btn btn-primary" href="/">Go to tamo</a>') {
+function pageMessage(container, title, text, action = '<a class="btn btn-primary" href="index.html">Go to tamo</a>') {
   container.innerHTML = `
     <div class="stack" style="align-items: center; text-align: center; gap: 14px; padding: 80px 0;">
       <h1 style="font-size: 28px;">${esc(title)}</h1>

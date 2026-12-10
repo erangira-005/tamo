@@ -1,5 +1,5 @@
 /* Create-a-list page. Keeps the draft in memory, then saves it to the
-   backend with POST /api/lists when the celebrant taps "Save and get my link". */
+   database (the create_list function) when the celebrant taps "Save and get my link". */
 
 const STARTERS = {
   wedding: {
@@ -125,22 +125,19 @@ document.getElementById('create-form').addEventListener('submit', async (e) => {
   button.disabled = true;
   button.textContent = 'Saving…';
   try {
-    // POST /api/lists saves the list and its gifts, and returns the new link.
-    await api('/lists', {
-      method: 'POST',
-      body: {
-        type,
-        names: who,
-        date,
-        city: document.getElementById('city').value.trim(),
-        address: document.getElementById('address').value.trim(),
-        gifts,
-      },
+    // create_list saves the list and its gifts together, and returns the new link.
+    await backend.createList({
+      type,
+      names: who,
+      date,
+      city: document.getElementById('city').value.trim(),
+      address: document.getElementById('address').value.trim(),
+      gifts,
     });
-    window.location.href = '/dashboard.html?new=1';
+    window.location.href = 'dashboard.html?new=1';
   } catch (err) {
     if (err.status === 401) {
-      window.location.href = `/login.html?next=${encodeURIComponent('/create.html?type=' + type)}`;
+      window.location.href = `login.html?next=${encodeURIComponent('create.html?type=' + type)}`;
       return;
     }
     show(err.message);
@@ -150,8 +147,8 @@ document.getElementById('create-form').addEventListener('submit', async (e) => {
 });
 
 // You need an account to make a list. Not logged in? Go to sign-up first.
-api('/auth/me').then(({ user }) => {
-  if (!user) window.location.replace(`/login.html?next=${encodeURIComponent('/create.html?type=' + type)}`);
+backend.currentUser().then((user) => {
+  if (!user) window.location.replace(`login.html?next=${encodeURIComponent('create.html?type=' + type)}`);
 }).catch(() => {});
 
 setType(type);

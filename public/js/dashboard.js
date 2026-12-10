@@ -1,5 +1,5 @@
 /* Celebrant dashboard. Needs a logged-in user.
-   Data comes from GET /api/me/dashboard. */
+   Data comes from the my_dashboard database function. */
 
 const root = document.getElementById('dashboard');
 
@@ -74,7 +74,7 @@ function render(data) {
       <div class="grid-2" style="gap: 8px;">
         <a class="btn btn-primary btn-sm" target="_blank" rel="noopener"
            href="https://wa.me/?text=${encodeURIComponent(`Here’s our gift list on tamo: ${url}`)}">${icon('chat', 18)}WhatsApp</a>
-        <a class="btn btn-soft btn-sm" href="/${list.slug}">${icon('gift', 18)}View as guest</a>
+        <a class="btn btn-soft btn-sm" href="registry.html?list=${list.slug}">${icon('gift', 18)}View as guest</a>
       </div>
     </section>
 
@@ -95,7 +95,7 @@ function render(data) {
 
   document.getElementById('copy-btn').addEventListener('click', () => shareLink(url, 'Our gift list on tamo'));
   document.getElementById('withdraw-btn').addEventListener('click', () => toast('Withdrawals arrive with real payments'));
-  document.getElementById('tab-list').href = `/${list.slug}`;
+  document.getElementById('tab-list').href = `registry.html?list=${list.slug}`;
 }
 
 function renderNoList(user) {
@@ -103,17 +103,17 @@ function renderNoList(user) {
     <div class="stack" style="align-items: center; text-align: center; gap: 14px; padding: 80px 0;">
       <h1 style="font-size: 28px;">Hi ${esc(user.name)}!</h1>
       <p class="muted">You don’t have a list yet. Make one in a few minutes.</p>
-      <a class="btn btn-primary" href="/create.html">Create your list</a>
+      <a class="btn btn-primary" href="create.html">Create your list</a>
     </div>`;
 }
 
-// Saying thanks: POST /api/me/contributions/:id/thank
+// Saying thanks: the thank_contribution database function
 root.addEventListener('click', async (e) => {
   const btn = e.target.closest('[data-thank]');
   if (!btn) return;
   btn.disabled = true;
   try {
-    await api(`/me/contributions/${btn.dataset.thank}/thank`, { method: 'POST' });
+    await backend.thank(Number(btn.dataset.thank));
     btn.replaceWith(Object.assign(document.createElement('span'), { className: 'small muted', textContent: 'Thanked' }));
     toast('Marked as thanked');
   } catch (err) {
@@ -124,18 +124,22 @@ root.addEventListener('click', async (e) => {
 
 document.getElementById('logout-link').addEventListener('click', async (e) => {
   e.preventDefault();
-  await api('/auth/logout', { method: 'POST' }).catch(() => {});
-  window.location.href = '/';
+  await backend.logOut().catch(() => {});
+  window.location.href = 'index.html';
 });
 
 async function load() {
   try {
-    const data = await api('/me/dashboard');
+    if (!(await backend.currentUser())) {
+      window.location.replace('login.html?mode=login&next=dashboard.html');
+      return;
+    }
+    const data = await backend.dashboard();
     if (!data.list) renderNoList(data.user);
     else render(data);
   } catch (err) {
     if (err.status === 401) {
-      window.location.replace('/login.html?mode=login&next=/dashboard.html');
+      window.location.replace('login.html?mode=login&next=dashboard.html');
       return;
     }
     pageMessage(root, 'Something went wrong', err.message);

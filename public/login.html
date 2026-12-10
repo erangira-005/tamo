@@ -6,12 +6,12 @@
   <title>Log in · tamo</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/css/styles.css">
+  <link rel="stylesheet" href="css/styles.css">
 </head>
 <body>
   <header class="topbar container">
-    <a class="icon-btn" href="/" aria-label="Back"><i data-icon="back" data-stroke="2"></i></a>
-    <a class="logo" href="/" style="font-size: 20px;"><i data-icon="gift" data-size="22" data-stroke="2"></i><span>tamo</span></a>
+    <a class="icon-btn" href="index.html" aria-label="Back"><i data-icon="back" data-stroke="2"></i></a>
+    <a class="logo" href="index.html" style="font-size: 20px;"><i data-icon="gift" data-size="22" data-stroke="2"></i><span>tamo</span></a>
     <span style="width: 44px;"></span>
   </header>
 
@@ -42,12 +42,12 @@
       <button class="btn btn-primary btn-lg btn-block" type="submit" id="submit-btn">Create account</button>
     </form>
 
-    <div class="card small" style="margin-top: 24px; background: var(--gold-soft); border-color: #F6DDA8; color: #4A2E00;">
-      <strong>Just looking?</strong> Log in with the demo account <strong>aline@example.com</strong>, password <strong>tamo-demo-123</strong>.
-    </div>
+    <p class="small muted" style="margin-top: 20px; text-align: center;">Just looking? <a href="registry.html?list=aline-eric">See an example list</a>.</p>
   </main>
 
-  <script src="/js/app.js"></script>
-  <script src="/js/login.js"></script>
+  <script src="js/vendor/supabase.js"></script>
+  <script src="js/config.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/login.js"></script>
 </body>
 </html>

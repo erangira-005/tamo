@@ -3,15 +3,38 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Page not found · tamo</title>
+  <title>tamo</title>
+  <script>
+    // GitHub Pages shows this page for any address it doesn't know.
+    // If the address looks like a list link (…/tamo/aline-eric), open that list.
+    (function () {
+      var parts = window.location.pathname.split('/').filter(Boolean);
+      var last = parts[parts.length - 1] || '';
+      if (/^[a-z0-9-]{1,60}$/.test(last) && !/\.html$/.test(last)) {
+        var base = window.location.pathname.slice(0, window.location.pathname.lastIndexOf(last));
+        window.location.replace(base + 'registry.html?list=' + last);
+      }
+    })();
+  </script>
   <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/css/styles.css">
+  <style>
+    body { margin: 0; font-family: Inter, system-ui, sans-serif; background: #FFF8FA; color: #2B1A33; }
+    main { min-height: 90vh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; text-align: center; padding: 0 20px; }
+    h1 { font-family: 'Bricolage Grotesque', sans-serif; font-size: 34px; margin: 0; }
+    p { color: #6B5A70; margin: 0; }
+    a { display: inline-flex; align-items: center; min-height: 48px; padding: 0 20px; border-radius: 999px; background: #C2255C; color: #fff; font-weight: 600; text-decoration: none; }
+  </style>
 </head>
 <body>
-  <main class="container stack" style="min-height: 80vh; justify-content: center; align-items: center; text-align: center; gap: 14px;">
-    <h1 style="font-size: 34px;">We couldn’t find that page</h1>
-    <p class="muted">If someone sent you a gift list, check the link with them.</p>
-    <a class="btn btn-primary" href="/">Go to tamo</a>
+  <main>
+    <h1>We couldn’t find that page</h1>
+    <p>If someone sent you a gift list, check the link with them.</p>
+    <a id="home" href="/">Go to tamo</a>
   </main>
+  <script>
+    // Link back to the site's home, wherever it lives (e.g. /tamo/).
+    var p = window.location.pathname.split('/').filter(Boolean);
+    document.getElementById('home').href = p.length > 1 ? '/' + p[0] + '/' : '/';
+  </script>
 </body>
 </html>

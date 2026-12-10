@@ -1,6 +1,6 @@
 /* Registry page: shows one wedding or birthday list to guests.
-   Opened as /aline-eric (pretty link) or registry.html?list=aline-eric.
-   The list comes from the backend: GET /api/lists/:slug */
+   Opened as registry.html?list=aline-eric.
+   The list comes from Supabase: the get_list database function. */
 
 let list;
 let isWedding;
@@ -191,7 +191,7 @@ document.addEventListener('click', (e) => {
   }
 });
 
-// Sending a wish offer: POST /api/lists/:slug/wishes/:giftId
+// Sending a wish offer: the offer_wish database function
 document.addEventListener('submit', async (e) => {
   const form = e.target.closest('form[data-wish]');
   if (!form) return;
@@ -201,7 +201,7 @@ document.addEventListener('submit', async (e) => {
   const button = form.querySelector('button');
   button.disabled = true;
   try {
-    await api(`/lists/${list.slug}/wishes/${form.dataset.wish}`, { method: 'POST', body: { name } });
+    await backend.offerWish(list.slug, Number(form.dataset.wish), name);
     form.outerHTML = `<span class="pill pill-green">${icon('check', 14, 2.5)} Thank you! We’ll let them know</span>`;
   } catch (err) {
     button.disabled = false;
@@ -219,7 +219,7 @@ async function load() {
   if (!slug) return pageMessage(root, 'No list here', 'Open the link someone shared with you.');
   root.innerHTML = '<p class="muted" style="padding: 80px 0; text-align: center;">Loading…</p>';
   try {
-    ({ list } = await api(`/lists/${encodeURIComponent(slug)}`));
+    list = await backend.getList(slug);
   } catch (err) {
     return pageMessage(root, err.status === 404 ? 'We couldn’t find that list' : 'Something went wrong', err.message);
   }
