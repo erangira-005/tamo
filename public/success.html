@@ -25,7 +25,8 @@
     </div>
 
     <section class="stack" style="align-items: center; text-align: center; gap: 10px; padding: 24px 4px;">
-      <h1 style="font-size: 34px;">Gift sent!</h1>
+      <h1 style="font-size: 34px;" id="done-title">Gift sent!</h1>
+      <span class="pill pill-gold" id="test-pill" style="align-self: center;" hidden>Test gift · no money was taken</span>
       <p class="muted" id="thanks-text">Your gift is on its way, along with your message.</p>
     </section>
 
@@ -64,6 +65,10 @@
       document.getElementById('thanks-text').textContent = list.type === 'wedding'
         ? `${list.names} will get your gift${gift ? ` toward the ${gift.name.toLowerCase()}` : ''}, along with your message.`
         : `${list.names} will get your gift, along with your message.`;
+      if (testMode()) {
+        document.getElementById('test-pill').hidden = false;
+        document.getElementById('done-title').textContent = 'Test gift saved!';
+      }
       document.getElementById('r-amount').textContent = rwf(saved.amount);
       document.getElementById('r-gift').textContent = saved.giftName;
       document.getElementById('r-method').textContent = saved.method;
@@ -77,7 +82,7 @@
         document.getElementById('r-progress-title').textContent = `${gift.name} now`;
         document.getElementById('r-bar').style.width = `${percent(gift.raised, target)}%`;
         document.getElementById('r-progress-text').textContent =
-          `${fmt(gift.raised)} of ${rwf(target)} · ${gift.givers} ${list.type === 'wedding' ? 'guests' : 'friends'}`;
+          `${fmt(gift.raised)} of ${rwf(target)} · ${plural(gift.givers, list.type === 'wedding' ? 'guest' : 'friend')}`;
       }
     }
   </script>

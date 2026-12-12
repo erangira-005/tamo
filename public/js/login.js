@@ -55,7 +55,7 @@ document.getElementById('auth-form').addEventListener('submit', async (e) => {
     } else {
       await backend.logIn(email, password);
     }
-    window.location.href = next;
+    window.location.replace(next);
   } catch (err) {
     showError(err.message);
     button.disabled = false;

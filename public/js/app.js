@@ -56,6 +56,16 @@ function fmt(n) {
   return Number(n).toLocaleString('en-US');
 }
 
+/** 1 -> "1 friend", 3 -> "3 friends" */
+function plural(n, word) {
+  return `${fmt(n)} ${word}${n === 1 ? '' : 's'}`;
+}
+
+/** True until a real payment provider is connected (see js/config.js). */
+function testMode() {
+  return !(window.TAMO_CONFIG && window.TAMO_CONFIG.PAYMENTS_LIVE);
+}
+
 /** 25000 -> "25,000 RWF" */
 function rwf(n) {
   return `${fmt(n)} RWF`;
