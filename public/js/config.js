@@ -8,6 +8,6 @@
    NEVER put the service_role / secret key in this file or anywhere in public/. */
 
 window.TAMO_CONFIG = {
-  SUPABASE_URL: 'https://YOUR-PROJECT-ID.supabase.co',
-  SUPABASE_ANON_KEY: 'YOUR-ANON-OR-PUBLISHABLE-KEY',
+  SUPABASE_URL: 'https://gwfcwjafouetrxhazefj.supabase.co',
+  SUPABASE_ANON_KEY: 'sb_publishable_b16b2UsQVIEeQZVgjf9Mkw_1gGIBsnf',
 };
