@@ -55,7 +55,7 @@ function render(data) {
     <section class="grid-3" style="margin-bottom: 16px;">
       <div class="card stack" style="padding: 12px; gap: 4px;"><span class="small muted" style="font-size: 12px;">Cash raised</span><strong style="font-family: var(--font-head); font-size: 18px;">${short(stats.cashRaised)}</strong><span class="muted" style="font-size: 11px;">RWF</span></div>
       <div class="card stack" style="padding: 12px; gap: 4px;"><span class="small muted" style="font-size: 12px;">Items gifted</span><strong style="font-family: var(--font-head); font-size: 18px;">${stats.itemsGifted}</strong><span class="muted" style="font-size: 11px;">of ${stats.itemsTotal}</span></div>
-      <div class="card stack" style="padding: 12px; gap: 4px;"><span class="small muted" style="font-size: 12px;">Guests gave</span><strong style="font-family: var(--font-head); font-size: 18px;">${stats.guests}</strong><span class="muted" style="font-size: 11px;">people</span></div>
+      <div class="card stack" style="padding: 12px; gap: 4px;"><span class="small muted" style="font-size: 12px;">Guests gave</span><strong style="font-family: var(--font-head); font-size: 18px;">${stats.guests}</strong><span class="muted" style="font-size: 11px;">${stats.guests === 1 ? 'person' : 'people'}</span></div>
     </section>
 
     <section class="card card-dark stack" style="padding: 18px; gap: 10px; margin-bottom: 16px;">

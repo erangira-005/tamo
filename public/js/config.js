@@ -10,4 +10,8 @@
 window.TAMO_CONFIG = {
   SUPABASE_URL: 'https://gwfcwjafouetrxhazefj.supabase.co',
   SUPABASE_ANON_KEY: 'sb_publishable_b16b2UsQVIEeQZVgjf9Mkw_1gGIBsnf',
+
+  // false = test mode: no real money moves and the site says so.
+  // Set to true only once a real payment provider is connected.
+  PAYMENTS_LIVE: false,
 };

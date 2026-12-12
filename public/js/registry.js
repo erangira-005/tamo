@@ -54,7 +54,7 @@ function giftCard(gift) {
           <strong>${esc(gift.name)}</strong>
           <span class="small muted">${label}</span>
           <div class="bar" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100" aria-label="${esc(gift.name)} funded"><span style="width: ${pct}%"></span></div>
-          <span class="small muted" style="font-size: 12px;">${fmt(gift.raised)} raised · ${gift.givers} ${isWedding ? 'guests' : 'friends'}</span>
+          <span class="small muted" style="font-size: 12px;">${fmt(gift.raised)} raised · ${plural(gift.givers, isWedding ? 'guest' : 'friend')}</span>
           <a class="btn btn-soft btn-sm" href="${checkoutUrl(gift)}">Chip in</a>
         </div>
       </div>`;
@@ -79,7 +79,7 @@ function featuredFund(gift) {
         <div><strong style="font-size: 17px;">${esc(gift.name)}</strong><div class="small muted">Cash fund · any amount</div></div>
       </div>
       <div class="bar"><span style="width: ${percent(gift.raised, gift.goal)}%"></span></div>
-      <div class="row between small" style="color: #E5D9EA;"><span><strong style="color: #fff;">${fmt(gift.raised)}</strong> of ${rwf(gift.goal)}</span><span>${gift.givers} guests</span></div>
+      <div class="row between small" style="color: #E5D9EA;"><span><strong style="color: #fff;">${fmt(gift.raised)}</strong> of ${rwf(gift.goal)}</span><span>${plural(gift.givers, 'guest')}</span></div>
       <a class="btn btn-gold" href="${checkoutUrl(gift)}">Chip in</a>
     </div>`;
 }

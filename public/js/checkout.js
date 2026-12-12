@@ -59,10 +59,13 @@ function update() {
   const giftText = value ? rwf(value) : 'Your amount';
   document.getElementById('sum-gift').textContent = giftText;
   document.getElementById('sum-total').textContent = `${giftText} + fee`;
-  document.getElementById('pay-btn').textContent = value ? `Pay ${rwf(value)}` : `Pay with ${m}`;
-  document.getElementById('pay-note').textContent = isCard
-    ? 'Your card details are encrypted and never shared.'
-    : 'You’ll get a prompt on your phone to confirm with your PIN.';
+  const verb = testMode() ? 'Send test gift of' : 'Pay';
+  document.getElementById('pay-btn').textContent = value ? `${verb} ${rwf(value)}` : `Pay with ${m}`;
+  document.getElementById('pay-note').textContent = testMode()
+    ? 'Test mode: nothing will be charged.'
+    : isCard
+      ? 'Your card details are encrypted and never shared.'
+      : 'You’ll get a prompt on your phone to confirm with your PIN.';
 }
 
 function showError(text) {
@@ -133,6 +136,7 @@ async function load() {
   // A fixed-price item has a set amount; funds and group gifts let the guest choose.
   amount = isItem ? gift.price : Number(param('amount')) || 25000;
 
+  document.getElementById('test-banner').hidden = !testMode();
   document.getElementById('back-link').href = `registry.html?list=${list.slug}`;
   document.getElementById('message-label').textContent = `Message to ${recipient}`;
   document.getElementById('hide-label').textContent = `Hide my amount from ${recipient}`;

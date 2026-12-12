@@ -134,7 +134,9 @@ document.getElementById('create-form').addEventListener('submit', async (e) => {
       address: document.getElementById('address').value.trim(),
       gifts,
     });
-    window.location.href = 'dashboard.html?new=1';
+    // replace() swaps this page for the dashboard in the browser history,
+    // so pressing Back doesn't return to an empty form.
+    window.location.replace('dashboard.html?new=1');
   } catch (err) {
     if (err.status === 401) {
       window.location.href = `login.html?next=${encodeURIComponent('create.html?type=' + type)}`;
@@ -147,8 +149,23 @@ document.getElementById('create-form').addEventListener('submit', async (e) => {
 });
 
 // You need an account to make a list. Not logged in? Go to sign-up first.
-backend.currentUser().then((user) => {
-  if (!user) window.location.replace(`login.html?next=${encodeURIComponent('create.html?type=' + type)}`);
+backend.currentUser().then(async (user) => {
+  if (!user) {
+    window.location.replace(`login.html?next=${encodeURIComponent('create.html?type=' + type)}`);
+    return;
+  }
+  // Already have a list? Say so, instead of showing an empty form.
+  const { list } = await backend.dashboard();
+  if (list && param('another') !== '1') {
+    document.querySelector('main').innerHTML = `
+      <div class="stack" style="align-items: center; text-align: center; gap: 14px; padding: 60px 0;">
+        <h1 style="font-size: 28px;">You already have a list</h1>
+        <p class="muted">${esc(list.names)} · ${niceDate(list.date)}</p>
+        <a class="btn btn-primary" href="dashboard.html">Go to my list</a>
+        <a class="btn btn-soft" href="create.html?type=${type}&another=1">Make another list</a>
+      </div>`;
+    document.querySelector('.sticky-footer').hidden = true;
+  }
 }).catch(() => {});
 
 setType(type);
