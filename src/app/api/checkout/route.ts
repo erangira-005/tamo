@@ -1,0 +1,46 @@
+import { NextResponse } from "next/server";
+import { checkoutSchema } from "@/lib/validations/checkout";
+import { getProviderForMethod } from "@/lib/payments/registry";
+import { CheckoutError, startCheckout } from "@/lib/payments/service";
+import { supabasePaymentStore } from "@/lib/payments/supabase-store";
+import { clientIp, rateLimit } from "@/lib/rate-limit";
+
+/**
+ * POST /api/checkout
+ * Validates the contribution ON THE SERVER, creates the pending records and
+ * starts the payment. Responds with the status the DATABASE holds — never a
+ * status supplied by the browser.
+ */
+export async function POST(request: Request) {
+  const ip = clientIp(request.headers);
+  const limit = rateLimit(`checkout:${ip}`, 10, 60_000);
+  if (!limit.ok) {
+    return NextResponse.json({ error: "Too many attempts. Please wait a minute and try again." }, { status: 429, headers: { "retry-after": String(limit.retryAfterSeconds) } });
+  }
+
+  let json: unknown;
+  try {
+    json = await request.json();
+  } catch {
+    return NextResponse.json({ error: "Invalid request" }, { status: 400 });
+  }
+
+  const parsed = checkoutSchema.safeParse(json);
+  if (!parsed.success) {
+    return NextResponse.json({ error: parsed.error.issues[0]?.message ?? "Invalid details" }, { status: 400 });
+  }
+
+  try {
+    const result = await startCheckout(parsed.data, {
+      store: supabasePaymentStore,
+      provider: getProviderForMethod(parsed.data.payment_method),
+    });
+    return NextResponse.json(result);
+  } catch (error) {
+    if (error instanceof CheckoutError) {
+      return NextResponse.json({ error: error.message }, { status: error.httpStatus });
+    }
+    console.error("[checkout] unexpected error", error);
+    return NextResponse.json({ error: "We could not start this payment. Please try again." }, { status: 500 });
+  }
+}

@@ -1,0 +1,65 @@
+@import "tailwindcss";
+
+/*
+ * Design tokens.
+ * The brand colours themselves are defined ONCE in src/config/brand.ts and
+ * injected as --brand-* variables by src/app/layout.tsx. Tailwind classes
+ * like bg-primary / text-muted / border-line read from them.
+ */
+@theme inline {
+  --color-primary: var(--brand-primary);
+  --color-primary-dark: var(--brand-primary-dark);
+  --color-cream: var(--brand-cream);
+  --color-paper: var(--brand-off-white);
+  --color-gold: var(--brand-gold);
+  --color-gold-dark: var(--brand-gold-dark);
+  --color-sage: var(--brand-sage);
+  --color-ink: var(--brand-text);
+  --color-muted: var(--brand-text-muted);
+  --color-line: var(--brand-border);
+  --color-success: var(--brand-success);
+  --color-warning: var(--brand-warning);
+  --color-danger: var(--brand-error);
+
+  --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Manrope Variable", "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+
+  --radius-card: 1.25rem;
+  --shadow-soft: 0 1px 2px rgb(24 56 47 / 0.04), 0 8px 24px -12px rgb(24 56 47 / 0.12);
+  --shadow-lift: 0 2px 4px rgb(24 56 47 / 0.05), 0 20px 40px -20px rgb(24 56 47 / 0.25);
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  background: var(--brand-cream);
+  color: var(--brand-text);
+  font-family: var(--font-sans);
+  font-feature-settings: "cv11", "ss01";
+}
+
+h1, h2, h3, h4 {
+  font-family: var(--font-display);
+  letter-spacing: -0.02em;
+}
+
+/* Financial figures line up neatly */
+.figure {
+  font-family: var(--font-display);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+}
+
+:focus-visible {
+  outline: 2px solid var(--brand-gold);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

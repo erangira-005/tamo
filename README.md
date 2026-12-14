@@ -1,106 +1,105 @@
-# tamo
+# Tamo
 
-Gift lists for weddings and birthdays. A celebrant makes one list and shares a link; guests can **order an item** (delivered to the celebrant's door), **chip in money** to a fund, or **grant a wish**, and pay with MTN MoMo, Airtel Money or card.
+**Big moments, made possible together.**
 
-- **Website:** plain HTML, CSS and JavaScript in `public/`, hosted free on **GitHub Pages**
-- **Backend:** **Supabase** — a Postgres database, its security rules and functions (`supabase/schema.sql`), and Supabase Auth for accounts
+Tamo lets people in Rwanda organise collective contributions for weddings, birthdays, wishlists and personal goals. An organizer creates a campaign page, splits the target into budget categories or wishlist items, and shares one link on WhatsApp. Contributors open the link, choose what to support and pay, without creating an account. Every confirmed payment is recorded automatically.
 
-> **New to backends?** Read [docs/BACKEND.md](docs/BACKEND.md), a guided tour of how this one works, with exercises.
+> ⚠️ **Payments are in DEMO MODE.** A mock provider simulates mobile money and card payments. No real money is collected or moved. See [docs/PAYMENT_INTEGRATION.md](docs/PAYMENT_INTEGRATION.md) for what's needed before going live.
 
-## Set it up (about 15 minutes, once)
+## Tech stack
 
-### 1. Create the database in Supabase
+| Part | Tool |
+| --- | --- |
+| Web app | Next.js 16 (App Router), React 19, TypeScript |
+| Styling | Tailwind CSS 4, shadcn-style components (Radix primitives), Lucide icons |
+| Database | PostgreSQL on Supabase, with Row Level Security |
+| Accounts | Supabase Auth |
+| Images | Supabase Storage |
+| Hosting | Vercel (app) + Supabase (database) |
+| Tests | Vitest (+ PGlite for real database tests), Playwright |
 
-1. Go to [supabase.com/dashboard](https://supabase.com/dashboard) → **New project**. Pick a name (`tamo`), a strong database password (save it somewhere), and the region closest to your users.
-2. When it's ready, open **SQL Editor** → **New query**. Paste everything from [`supabase/schema.sql`](supabase/schema.sql) and click **Run**. You should see "Success".
-3. Optional, for sample lists: new query, paste [`supabase/seed.sql`](supabase/seed.sql), **Run**. This adds the example wedding (`aline-eric`) and birthday (`keza`).
+## Quick start (run it on your computer)
 
-### 2. Connect the website to it
-
-1. In Supabase, open **Project Settings → API Keys** (or the **Connect** button). Copy the **Project URL** and the **anon / publishable** key.
-2. Put them in [`public/js/config.js`](public/js/config.js) and commit.
-
-The anon/publishable key is meant to be public; the database rules decide what it can do. **Never** put the `service_role` / secret key in this repo.
-
-### 3. Set up log-in emails
-
-In Supabase → **Authentication**:
-
-- **URL Configuration → Site URL:** `https://erangira-005.github.io/tamo/`. Add the same under **Redirect URLs**, plus `http://localhost:8000/**` for testing on your computer.
-- By default Supabase asks new users to confirm their email. That's good for real users. While testing, you can turn it off in **Sign In / Providers → Email → Confirm email**.
-
-Supabase's built-in email service only sends a few emails per hour. Before launch, connect your own email sender under **Authentication → Emails → SMTP Settings**.
-
-### 4. Publish on GitHub Pages
-
-1. In GitHub: **Settings → Pages → Build and deployment → Source: GitHub Actions**.
-2. Push to `main`. The workflow in `.github/workflows/pages.yml` publishes `public/`.
-3. Your site: **https://erangira-005.github.io/tamo/**. Under the repo's **Actions** tab you can watch each deploy.
-
-## Run it on your computer
-
-Any static file server works, for example:
+You need **Node.js 22 or newer** and a Supabase project.
 
 ```bash
-python3 -m http.server 8000 --directory public
+git clone https://github.com/erangira-005/tamo.git
+cd tamo
+git checkout nextjs-rebuild
+npm install
+cp .env.example .env.local      # then fill it in, see below
+npm run dev
 ```
 
-Then open http://localhost:8000. (Or use the VS Code "Live Server" extension on the `public` folder.)
+Open http://localhost:3000.
 
-## What works
+### Fill in `.env.local`
 
-- Guests open a list (`registry.html?list=aline-eric`), filter gifts, buy items, chip in to funds, send money gifts and offer to grant wishes. Typing `…/tamo/aline-eric` also works on GitHub Pages: `404.html` forwards it to the list.
-- Items can only be bought once, at their real price; group gifts close when fully funded.
-- Celebrants sign up, create a list, share it (link, WhatsApp) and see a dashboard of money raised, gifts and messages, and mark gifts as thanked.
-- The home address is never sent to guests. Guests can hide their amount.
+1. **Supabase URL and key:** Supabase → *Project Settings → API Keys*. Copy the Project URL and the **publishable** key. Never use the secret/service-role key in this app.
+2. **`PAYMENTS_SERVER_SECRET`:** run `openssl rand -hex 32` and paste the result. Then, in the Supabase **SQL Editor**, run this once with the same value:
+   ```sql
+   select private.set_payments_server_secret('paste-the-same-value-here');
+   ```
+3. **`MOCK_WEBHOOK_SECRET`:** run `openssl rand -hex 24` and paste the result.
 
-**Payments are simulated.** Every payment succeeds, except phone numbers ending in `0000`, which fail so you can see the error. Real mobile money needs a payment provider and a Supabase Edge Function (see the guide, lesson 8).
+## Set up Supabase (once)
 
-## How the pieces fit
+Your `tamo` project already has everything applied. For a **new** project:
 
-```
-Browser (GitHub Pages)                         Supabase
-public/*.html + js/*.js   ── supabase-js ──>   Auth (accounts, log-in)
-                                               Database functions:
-                                                 get_list, give_gift, offer_wish        (anyone)
-                                                 create_list, my_dashboard,
-                                                 thank_contribution                     (logged in)
-                                               Tables with Row Level Security:
-                                                 lists, list_private, gifts, contributions
-```
+1. Install the CLI (`npm i -g supabase`), then run `supabase link --project-ref <your-ref>`.
+2. Run `supabase db push` to apply everything in `supabase/migrations/`.
+3. Optional: load the demo campaigns by pasting `supabase/seed.sql` into the SQL Editor and clicking Run.
+4. Under **Authentication → URL Configuration**:
+   - set the **Site URL** to your app URL (e.g. `https://tamo.vercel.app`)
+   - add these **Redirect URLs**: `http://localhost:3000/**` and `https://<your-domain>/**`
+5. Under **Authentication → Email**, for testing you can turn off *Confirm email*. Turn it back on before launch, and connect your own SMTP sender (Supabase's built-in one only sends a few emails per hour).
+6. **Make yourself an admin.** Admins can't be created from the app, on purpose. In the SQL Editor:
+   ```sql
+   update public.profiles set role = 'admin' where email = 'you@example.com';
+   ```
 
-## Project structure
+## Deploy to Vercel
 
-```
-public/                    the website
-  *.html                   one file per page (404.html forwards pretty list links)
-  css/styles.css           all styles
-  js/config.js             your Supabase URL and public key
-  js/app.js                shared helpers, including `backend` for talking to Supabase
-  js/<page>.js             the code for each page
-  js/vendor/supabase.js    the Supabase browser library (v2.120.0, MIT licence)
-supabase/
-  schema.sql               tables, security rules and functions — run in SQL Editor
-  seed.sql                 sample lists (optional)
-.github/workflows/pages.yml  publishes public/ to GitHub Pages
-docs/BACKEND.md            learning guide
-```
+1. Sign in at [vercel.com](https://vercel.com) with GitHub, then click **Add New → Project** and import `erangira-005/tamo`.
+2. Choose the `nextjs-rebuild` branch, or merge it into `main` first.
+3. Add the same environment variables as `.env.local`, with `NEXT_PUBLIC_SITE_URL` set to your Vercel URL.
+4. Click **Deploy**, then add the Vercel URL to Supabase's Site URL and Redirect URLs.
 
-## Changing the database later
+## Scripts
 
-`schema.sql` starts by **dropping** tamo's tables, so running it again **wipes the data**. That's fine while testing. Once real people use tamo, make changes with small `alter table …` / `create or replace function …` queries instead, and keep a copy of each in `supabase/` so the repo matches the database.
+| Command | What it does |
+| --- | --- |
+| `npm run dev` | Start the app locally |
+| `npm test` | Unit tests and database security tests (no internet needed) |
+| `npm run test:e2e` | Browser tests (needs the app running with Supabase configured) |
+| `npm run typecheck` | Check TypeScript |
+| `npm run lint` | Check code style and common mistakes |
+| `npm run build` | Production build |
+| `npm run check` | All of the above except e2e |
 
-## Free plan notes
+## Try the main journey
 
-Supabase's free plan pauses a project after a week without activity (you get an email first, and opening the dashboard wakes it). Paid plans never pause. Check [supabase.com/pricing](https://supabase.com/pricing) for current limits.
+1. Open **Explore** and pick a demo campaign. These are fictional people and are labelled "Demo".
+2. Click **Contribute now**, go through checkout, and choose **Success**, **Pending** or **Failure** on the review step.
+3. Register your own account, then create a campaign with **Create a campaign** and publish it.
+4. Open your campaign link in a private window and contribute.
+5. Back in your **Dashboard**, the total, the contributions list and the notifications update.
 
-## Next steps
+## Documentation
 
-- [ ] Real payments (MTN MoMo, Airtel Money, card) via a provider + Supabase Edge Function webhook
-- [ ] Photo uploads with Supabase Storage (covers, profile photos)
-- [ ] Edit a list after creating it
-- [ ] Withdrawals to mobile money
-- [ ] Shop partners and delivery tracking
-- [ ] Thank-you notes by SMS or WhatsApp
-- [ ] Password reset page
-- [ ] Set the service fee (shown as `[YOUR FEE]`)
+- [docs/DEVELOPMENT_GUIDE.md](docs/DEVELOPMENT_GUIDE.md): how the app is organised and how the pieces fit together (start here)
+- [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md): the major decisions and why they were made
+- [docs/DATABASE.md](docs/DATABASE.md): tables, relationships and security rules
+- [docs/PAYMENT_INTEGRATION.md](docs/PAYMENT_INTEGRATION.md): the payment workflow, the demo provider, and how to add a real one
+- [docs/SECURITY_CHECKLIST.md](docs/SECURITY_CHECKLIST.md): what's done and what's still open
+- [docs/TESTING.md](docs/TESTING.md): automated tests and the manual testing checklist
+
+## Known limitations
+
+- **Payments are simulated.** No real provider is integrated (see PAYMENT_INTEGRATION.md).
+- **No real photos yet.** The demo campaigns use on-brand illustrations, because stock photo hosts were unavailable while building. Organizers can upload real cover photos.
+- **Kinyarwanda and French** aren't available yet. The preference is saved in the profile, but the interface is English only.
+- **Email notifications** aren't sent. Notifications appear in the dashboard only.
+- **Rate limiting** is per server instance (in memory). Move it to a shared store before launch.
+- **Legal pages** (Privacy, Terms) are placeholders that need a lawyer's review.
+- **Refunds** exist as a database status, but there's no refund flow yet.
