@@ -1,9 +1,31 @@
 /**
  * App-wide settings that are not branding.
  */
+/**
+ * The app's public address, used for share links and email links.
+ * Order: NEXT_PUBLIC_SITE_URL if set (and valid) → the Vercel production
+ * domain Vercel provides automatically → localhost for development.
+ */
+function resolveSiteUrl(): string {
+  const candidates = [
+    process.env.NEXT_PUBLIC_SITE_URL,
+    process.env.NEXT_PUBLIC_VERCEL_PROJECT_PRODUCTION_URL && `https://${process.env.NEXT_PUBLIC_VERCEL_PROJECT_PRODUCTION_URL}`,
+    process.env.VERCEL_PROJECT_PRODUCTION_URL && `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`,
+  ];
+  for (const candidate of candidates) {
+    const value = candidate?.trim().replace(/\/$/, "");
+    if (!value) continue;
+    try {
+      return new URL(value).origin;
+    } catch {
+      // ignore invalid values and try the next one
+    }
+  }
+  return "http://localhost:3000";
+}
+
 export const site = {
-  /** Public URL of the deployed app, used to build share links. */
-  url: process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000",
+  url: resolveSiteUrl(),
   defaultCurrency: "RWF",
   defaultLocale: "en",
   /**
