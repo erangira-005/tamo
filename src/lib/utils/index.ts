@@ -1,5 +1,6 @@
 import { clsx, type ClassValue } from "clsx";
 import { twMerge } from "tailwind-merge";
+import { site } from "@/config/site";
 
 /** Merge Tailwind class names, letting later classes win. */
 export function cn(...inputs: ClassValue[]) {
@@ -28,20 +29,20 @@ export function uniqueSlug(title: string): string {
 export function formatDate(value: string | Date | null | undefined, opts: Intl.DateTimeFormatOptions = {}) {
   if (!value) return "";
   const date = typeof value === "string" ? new Date(value) : value;
-  return new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "numeric", ...opts }).format(date);
+  // Always show Rwanda time, whether the page was rendered on a server in
+  // the US (Vercel) or in the contributor's browser.
+  return new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: site.timeZone, ...opts }).format(date);
 }
 
 export function formatDateTime(value: string | Date | null | undefined) {
   return formatDate(value, { hour: "2-digit", minute: "2-digit" });
 }
 
-/** Whole days from today until a date (negative if in the past). */
+/** Whole days from today (Rwanda time) until a date (negative if in the past). */
 export function daysUntil(value: string | Date): number {
-  const target = new Date(value);
-  const today = new Date();
-  target.setHours(0, 0, 0, 0);
-  today.setHours(0, 0, 0, 0);
-  return Math.round((target.getTime() - today.getTime()) / 86_400_000);
+  const dayKey = (d: Date) => new Intl.DateTimeFormat("en-CA", { timeZone: site.timeZone }).format(d); // YYYY-MM-DD
+  const target = typeof value === "string" && /^\d{4}-\d{2}-\d{2}$/.test(value) ? value : dayKey(new Date(value));
+  return Math.round((Date.parse(target) - Date.parse(dayKey(new Date()))) / 86_400_000);
 }
 
 export function initials(name: string | null | undefined): string {

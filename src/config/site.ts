@@ -27,6 +27,8 @@ function resolveSiteUrl(): string {
 export const site = {
   url: resolveSiteUrl(),
   defaultCurrency: "RWF",
+  /** Dates and times are shown in this time zone. */
+  timeZone: "Africa/Kigali",
   defaultLocale: "en",
   /**
    * "demo" = only the mock provider exists; no real money can move.
