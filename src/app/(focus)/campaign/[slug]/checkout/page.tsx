@@ -1,0 +1,56 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { ArrowLeft } from "lucide-react";
+import { getPublicCampaign } from "@/lib/data/public";
+import { isDemoPayments } from "@/config/site";
+import { CheckoutFlow } from "@/components/checkout/checkout-flow";
+import { Button } from "@/components/ui/button";
+
+export const metadata: Metadata = { title: "Contribute", robots: { index: false } };
+
+export default async function CheckoutPage({ params, searchParams }: {
+  params: Promise<{ slug: string }>;
+  searchParams: Promise<{ item?: string; amount?: string }>;
+}) {
+  const { slug } = await params;
+  const { item, amount } = await searchParams;
+  const campaign = await getPublicCampaign(slug);
+  if (!campaign) notFound();
+
+  return (
+    <div className="mx-auto max-w-2xl px-4 py-6 sm:py-10">
+      <Link href={`/campaign/${slug}`} className="inline-flex items-center gap-1.5 text-sm font-medium text-muted hover:text-primary">
+        <ArrowLeft className="size-4" /> Back to campaign
+      </Link>
+      {campaign.accepts_contributions ? (
+        <CheckoutFlow
+          campaign={{
+            slug: campaign.slug,
+            title: campaign.title,
+            currency: campaign.currency,
+            campaign_type: campaign.campaign_type,
+            cover_image_url: campaign.cover_image_url,
+            organizerName: campaign.organizer?.name ?? null,
+            items: campaign.items.map((i) => ({
+              id: i.id,
+              title: i.title,
+              item_type: i.item_type,
+              remaining: Math.max(0, Number(i.target_amount) - Number(i.raised_amount)),
+              funded: i.status === "funded",
+            })),
+          }}
+          initialItemId={item ?? null}
+          initialAmount={amount ? Number(amount) : null}
+          demoMode={isDemoPayments}
+        />
+      ) : (
+        <div className="mt-10 rounded-[var(--radius-card)] border border-line bg-paper p-8 text-center">
+          <h1 className="text-xl font-bold">This campaign is not accepting contributions</h1>
+          <p className="mt-2 text-muted">It may be paused, finished or private.</p>
+          <Button asChild className="mt-6"><Link href={`/campaign/${slug}`}>Return to campaign</Link></Button>
+        </div>
+      )}
+    </div>
+  );
+}
