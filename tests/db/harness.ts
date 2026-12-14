@@ -19,9 +19,8 @@ const SUPABASE_STUB = `
   create role authenticated nologin;
   create role service_role nologin bypassrls;
   grant usage on schema public to anon, authenticated;
-  grant all on all tables in schema public to anon, authenticated;
-  alter default privileges in schema public grant all on tables to anon, authenticated;
-  alter default privileges in schema public grant all on sequences to anon, authenticated;
+  -- Like current Supabase projects: NO automatic table privileges for the
+  -- API roles. The migrations must grant everything they need explicitly.
 
   create schema extensions;
   create schema auth;

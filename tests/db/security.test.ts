@@ -188,3 +188,17 @@ describe("admin access", () => {
     expect(Number(overview.rows[0].o.successful_volume_demo)).toBe(8450000 + 655000 + 1240000 + 1370000);
   });
 });
+
+describe("signed-in users have the table privileges the app needs", () => {
+  it("can read their profile, campaigns, contributions and notifications", async () => {
+    const user = await createUser(db, "privileges@example.com");
+    for (const table of ["profiles", "campaigns", "campaign_items", "contributions", "transactions", "notifications", "campaign_progress"]) {
+      await expect(as(db, { role: "authenticated", userId: user }, `select * from public.${table} limit 1`)).resolves.toBeDefined();
+    }
+  });
+
+  it("cannot truncate financial tables", async () => {
+    const user = await createUser(db, "truncate@example.com");
+    await expect(as(db, { role: "authenticated", userId: user }, "truncate public.contributions")).rejects.toThrow();
+  });
+});
