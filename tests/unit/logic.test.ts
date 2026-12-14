@@ -110,3 +110,10 @@ describe("security helpers", () => {
   });
   it("makes URL-safe slugs", () => expect(slugify("Aline & Éric's Wedding!")).toBe("aline-eric-s-wedding"));
 });
+
+describe("dates", () => {
+  it("shows times in Rwanda (UTC+2), not server time", async () => {
+    const { formatDateTime } = await import("@/lib/utils");
+    expect(formatDateTime("2026-12-14T17:15:00Z")).toContain("19:15");
+  });
+});
