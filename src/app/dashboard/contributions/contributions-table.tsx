@@ -20,10 +20,12 @@ import type { PaymentMethod } from "@/types";
 
 type SortKey = "date" | "amount";
 
-export function ContributionsTable({ rows, campaigns, initialCampaign }: { rows: ContributionRow[]; campaigns: { id: string; title: string }[]; initialCampaign: string }) {
+export function ContributionsTable({ rows, campaigns, initialCampaign, initialStatus }: {
+  rows: ContributionRow[]; campaigns: { id: string; title: string }[]; initialCampaign: string; initialStatus?: string;
+}) {
   const [query, setQuery] = useState("");
   const [campaign, setCampaign] = useState(campaigns.some((c) => c.id === initialCampaign) ? initialCampaign : "all");
-  const [status, setStatus] = useState("all");
+  const [status, setStatus] = useState(initialStatus && initialStatus in paymentStatusLabels ? initialStatus : "all");
   const [sort, setSort] = useState<{ key: SortKey; dir: "asc" | "desc" }>({ key: "date", dir: "desc" });
   const [selected, setSelected] = useState<ContributionRow | null>(null);
 
@@ -119,7 +121,7 @@ export function ContributionsTable({ rows, campaigns, initialCampaign }: { rows:
       <Dialog open={Boolean(selected)} onOpenChange={(o) => !o && setSelected(null)}>
         {selected && (
           <DialogContent title="Contribution details">
-            <p className="figure text-3xl font-extrabold text-primary">{formatMoney(selected.amount, selected.currency)}</p>
+            <p className="figure text-3xl text-primary">{formatMoney(selected.amount, selected.currency)}</p>
             <div className="mt-2 flex gap-1.5"><PaymentStatusBadge status={selected.status} />{selected.is_demo && <Badge tone="demo">Demo payment</Badge>}</div>
             <dl className="mt-5 space-y-2.5 text-sm">
               {[
@@ -127,6 +129,7 @@ export function ContributionsTable({ rows, campaigns, initialCampaign }: { rows:
                 ["Shown publicly as", selected.is_anonymous ? "Anonymous" : selected.contributor_name],
                 ["Campaign", selected.campaign_title],
                 ["Towards", selected.item_title ?? "Overall campaign"],
+                ...(selected.is_direct ? [["Paid", "Directly to you"], ["Sent from", selected.sender_phone?.replace(/^\+250/, "0") ?? "—"]] : []),
                 ["Payment method", selected.payment_method ? paymentMethodLabels[selected.payment_method as PaymentMethod]?.label ?? selected.payment_method : "—"],
                 ["Reference", selected.reference ?? "—"],
                 ["Started", formatDateTime(selected.created_at)],
@@ -136,8 +139,8 @@ export function ContributionsTable({ rows, campaigns, initialCampaign }: { rows:
                 <div key={k} className="flex justify-between gap-4"><dt className="text-muted">{k}</dt><dd className="text-right font-semibold">{v}</dd></div>
               ))}
             </dl>
-            {selected.message && <p className="mt-5 rounded-xl bg-sage/60 px-4 py-3 text-sm">“{selected.message}”</p>}
-            <p className="mt-5 text-xs text-muted">Payment records can&apos;t be edited or deleted. Contributors&apos; contact details are kept private.</p>
+            {selected.message && <p className="mt-5 rounded-md bg-sage/60 px-4 py-3 text-sm">“{selected.message}”</p>}
+            <p className="mt-5 text-xs text-muted">Payment records can&apos;t be edited or deleted. Contact details are only shown for payments sent directly to you, to match them.</p>
           </DialogContent>
         )}
       </Dialog>

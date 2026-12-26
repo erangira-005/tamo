@@ -34,6 +34,29 @@ export type Database = {
         };
         Relationships: [];
       };
+      campaign_daily_stats: {
+        Row: {
+          campaign_id: string;
+          day: string;
+          views: number;
+          shares: number;
+        };
+        Insert: {
+          campaign_id: string;
+          day?: string;
+          views?: number;
+          shares?: number;
+        };
+        Update: {
+          campaign_id?: string;
+          day?: string;
+          views?: number;
+          shares?: number;
+        };
+        Relationships: [
+          { foreignKeyName: "campaign_daily_stats_campaign_id_fkey"; columns: ["campaign_id"]; isOneToOne: false; referencedRelation: "campaigns"; referencedColumns: ["id"] },
+        ];
+      };
       campaign_items: {
         Row: {
           id: string;
@@ -138,6 +161,9 @@ export type Database = {
           published_at: string | null;
           created_at: string;
           updated_at: string;
+          payout_method: string | null;
+          payout_number: string | null;
+          payout_name: string | null;
         };
         Insert: {
           id?: string;
@@ -163,6 +189,9 @@ export type Database = {
           published_at?: string | null;
           created_at?: string;
           updated_at?: string;
+          payout_method?: string | null;
+          payout_number?: string | null;
+          payout_name?: string | null;
         };
         Update: {
           id?: string;
@@ -188,9 +217,29 @@ export type Database = {
           published_at?: string | null;
           created_at?: string;
           updated_at?: string;
+          payout_method?: string | null;
+          payout_number?: string | null;
+          payout_name?: string | null;
         };
         Relationships: [
           { foreignKeyName: "campaigns_owner_id_fkey"; columns: ["owner_id"]; isOneToOne: false; referencedRelation: "profiles"; referencedColumns: ["id"] },
+        ];
+      };
+      contribution_thanks: {
+        Row: {
+          contribution_id: string;
+          thanked_at: string;
+        };
+        Insert: {
+          contribution_id: string;
+          thanked_at?: string;
+        };
+        Update: {
+          contribution_id?: string;
+          thanked_at?: string;
+        };
+        Relationships: [
+          { foreignKeyName: "contribution_thanks_contribution_id_fkey"; columns: ["contribution_id"]; isOneToOne: true; referencedRelation: "contributions"; referencedColumns: ["id"] },
         ];
       };
       contributions: {
@@ -465,6 +514,10 @@ export type Database = {
       };
     };
     Functions: {
+      admin_attention: {
+        Args: Record<PropertyKey, never>;
+        Returns: Json;
+      };
       admin_overview: {
         Args: Record<PropertyKey, never>;
         Returns: Json;
@@ -480,6 +533,14 @@ export type Database = {
       admin_update_report: {
         Args: { p_report_id: string; p_status: string };
         Returns: undefined;
+      };
+      confirm_direct_contribution: {
+        Args: { p_contribution_id: string; p_received: boolean };
+        Returns: Json;
+      };
+      get_campaign_payout: {
+        Args: { p_slug: string };
+        Returns: Json;
       };
       get_payment_status: {
         Args: { p_reference: string };
@@ -498,7 +559,7 @@ export type Database = {
         Returns: boolean;
       };
       list_public_campaigns: {
-        Args: { p_type?: string | null; p_search?: string | null; p_limit?: number | null };
+        Args: { p_type?: string | null; p_search?: string | null; p_limit?: number | null; p_include_demo?: boolean | null };
         Returns: Json;
       };
       record_payment_result: {
@@ -512,6 +573,10 @@ export type Database = {
       start_contribution: {
         Args: { p_server_secret: string; p_slug: string; p_campaign_item_id: string; p_amount: number; p_contributor_name: string; p_contributor_email: string; p_contributor_phone: string; p_message: string; p_is_anonymous: boolean; p_payment_method: string; p_provider_name: string; p_idempotency_key: string };
         Returns: Json;
+      };
+      track_campaign_event: {
+        Args: { p_slug: string; p_kind: string };
+        Returns: undefined;
       };
     };
     Enums: { [_ in never]: never };

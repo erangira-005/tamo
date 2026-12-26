@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from "next";
-import "@fontsource-variable/manrope";
-import "@fontsource-variable/inter";
+import "@fontsource/young-serif";
+import "@fontsource-variable/hanken-grotesk";
 import "./globals.css";
 import { brand } from "@/config/brand";
 import { site } from "@/config/site";

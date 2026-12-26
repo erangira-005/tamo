@@ -14,7 +14,7 @@ export default async function AdminReportsPage() {
   const { data: reports } = await supabase.from("campaign_reports").select("*, campaigns(id, title, slug, status)").order("created_at", { ascending: false }).limit(200);
   return (
     <>
-      <h1 className="text-3xl font-extrabold text-primary-dark">Reported campaigns</h1>
+      <h1 className="text-3xl text-primary-dark">Reported campaigns</h1>
       <p className="mt-1 mb-6 text-muted">Reports submitted by visitors.</p>
       {!reports?.length ? (
         <EmptyState icon={Flag} title="No reports" description="Nothing has been reported yet." />

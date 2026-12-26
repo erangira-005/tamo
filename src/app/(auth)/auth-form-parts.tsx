@@ -19,7 +19,7 @@ export function PasswordInput(props: React.InputHTMLAttributes<HTMLInputElement>
 
 export function FormAlert({ tone, children }: { tone: "error" | "success"; children: React.ReactNode }) {
   return (
-    <p role={tone === "error" ? "alert" : "status"} className={tone === "error" ? "rounded-xl bg-danger/10 px-4 py-3 text-sm text-danger" : "rounded-xl bg-success/10 px-4 py-3 text-sm text-success"}>
+    <p role={tone === "error" ? "alert" : "status"} className={tone === "error" ? "rounded-md bg-danger/10 px-4 py-3 text-sm text-danger" : "rounded-md bg-success/10 px-4 py-3 text-sm text-success"}>
       {children}
     </p>
   );

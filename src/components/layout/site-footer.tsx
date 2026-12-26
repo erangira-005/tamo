@@ -20,18 +20,18 @@ function Twitter({ className }: { className?: string }) {
 }
 
 const columns = [
-  { title: "Tamo", links: [{ href: "/about", label: "About" }, { href: "/explore", label: "Explore" }, { href: "/#how-it-works", label: "How it works" }] },
-  { title: "Support", links: [{ href: "/help", label: "Help" }, { href: "/contact", label: "Contact" }, { href: "/payments", label: "Payment information" }] },
+  { title: "Impano", links: [{ href: "/about", label: "About" }, { href: "/explore", label: "Explore" }, { href: "/#how-it-works", label: "How it works" }] },
+  { title: "Support", links: [{ href: "/help", label: "Help" }, { href: "/given", label: "Gifts you've given" }, { href: "/contact", label: "Contact" }, { href: "/payments", label: "Payment information" }] },
   { title: "Legal", links: [{ href: "/privacy", label: "Privacy policy" }, { href: "/terms", label: "Terms of service" }] },
 ];
 
 export function SiteFooter() {
   return (
-    <footer className="mt-auto bg-primary-dark text-paper/80">
+    <footer className="mt-auto bg-primary text-white/80">
       <div className="mx-auto grid max-w-6xl gap-10 px-4 py-14 sm:px-6 md:grid-cols-[1.4fr_repeat(3,1fr)]">
         <div>
           <Logo light />
-          <p className="mt-4 max-w-xs text-sm leading-relaxed">{brand.tagline} Made in Kigali for celebrations everywhere.</p>
+          <p className="mt-4 max-w-xs text-sm leading-relaxed">{brand.meaning} Made in Rwanda, for every celebration.</p>
           <div className="mt-5 flex gap-2">
             {[
               { href: brand.social.instagram, label: "Instagram", Icon: Instagram },
@@ -39,7 +39,7 @@ export function SiteFooter() {
               { href: brand.social.whatsapp, label: "WhatsApp", Icon: MessageCircle },
             ].map(({ href, label, Icon }) => (
               <a key={label} href={href} target="_blank" rel="noopener noreferrer" aria-label={label}
-                className="grid size-9 place-items-center rounded-full border border-paper/15 transition-colors hover:border-gold hover:text-gold">
+                className="grid size-9 place-items-center rounded-full border border-white/20 transition-colors hover:border-gold hover:text-gold">
                 <Icon className="size-4" />
               </a>
             ))}
@@ -47,19 +47,19 @@ export function SiteFooter() {
         </div>
         {columns.map((col) => (
           <div key={col.title}>
-            <h2 className="text-xs font-bold tracking-[0.14em] text-gold uppercase">{col.title}</h2>
+            <p className="text-xs font-bold tracking-[0.14em] text-gold uppercase">{col.title}</p>
             <ul className="mt-4 space-y-2.5 text-sm">
               {col.links.map((l) => (
-                <li key={l.href}><Link href={l.href} className="hover:text-paper">{l.label}</Link></li>
+                <li key={l.href}><Link href={l.href} className="hover:text-white">{l.label}</Link></li>
               ))}
             </ul>
           </div>
         ))}
       </div>
-      <div className="border-t border-paper/10">
-        <div className="mx-auto flex max-w-6xl flex-col gap-2 px-4 py-5 text-xs text-paper/60 sm:flex-row sm:justify-between sm:px-6">
+      <div className="border-t border-white/15">
+        <div className="mx-auto flex max-w-6xl flex-col gap-2 px-4 py-5 text-xs text-white/60 sm:flex-row sm:justify-between sm:px-6">
           <p>© {new Date().getFullYear()} {brand.name}. All rights reserved.</p>
-          <p>Payments are currently simulated (demo mode). {brand.name} does not hold contributors&apos; money.</p>
+          <p>{brand.meaning} Prices in Rwandan francs (RWF). {brand.name} does not hold contributors&apos; money.</p>
         </div>
       </div>
     </footer>

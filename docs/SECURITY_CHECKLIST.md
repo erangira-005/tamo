@@ -30,13 +30,20 @@
 - ✅ Demo and real money are flagged and reported separately.
 - ❌ No real provider yet. See PAYMENT_INTEGRATION.md for the regulatory steps.
 
+## Beta (direct payments)
+- ✅ Only the list's owner can confirm or reject a direct payment, once, and only while pending (tested).
+- ✅ Example lists can't receive real money outside demo mode (page and API both refuse).
+- ✅ Payout numbers are validated as Rwandan mobile numbers; confirmations are audit-logged.
+- ⚠️ A dishonest organizer could confirm money that never arrived, or reject money that did. This only affects their own list, but consider showing guests a "contact the organizer" option and handling reports quickly.
+- ⚠️ Visit and share counts can be inflated by a determined visitor; they're for encouragement, not for money decisions.
+
 ## Input, output and files
 - ✅ All input is validated on the server with zod, and the database adds CHECK constraints.
 - ✅ No raw SQL is built from user input (supabase-js parameterises; database functions use typed parameters).
 - ✅ React escapes all output, and no user content is rendered as HTML.
 - ✅ CSV export neutralises spreadsheet formulas.
 - ✅ Uploads: own folder only, 5 MB maximum, JPG/PNG/WebP only (enforced by Storage).
-- ✅ Contributor emails and phone numbers are never shown publicly, or to organizers.
+- ✅ Contributor emails and phone numbers are never shown publicly. Organizers see a guest's phone only for direct payments, to match them (the guest is told).
 - ✅ Security headers: `X-Frame-Options`, `nosniff`, `Referrer-Policy`, `Permissions-Policy`.
 - ⚠️ No Content-Security-Policy yet. Add one once the payment provider's script domains are known.
 

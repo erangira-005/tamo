@@ -9,6 +9,7 @@ import { formatDateTime } from "@/lib/utils";
 import { formatMoney } from "@/lib/utils/money";
 import { Button } from "@/components/ui/button";
 import { PrintButton } from "./print-button";
+import { RememberGift } from "@/components/campaigns/remember-gift";
 
 export const metadata: Metadata = { title: "Contribution confirmed", robots: { index: false } };
 
@@ -32,23 +33,24 @@ export default async function PaymentSuccessPage({ searchParams }: { searchParam
 
   return (
     <div className="mx-auto max-w-md px-4 py-10">
+      <RememberGift reference={receipt.reference} title={receipt.campaign_title} slug={receipt.campaign_slug} />
       <div className="text-center">
         <div className="mx-auto grid size-16 place-items-center rounded-full bg-success/12 text-success">
           <CheckCircle2 className="size-8" />
         </div>
-        <h1 className="mt-5 text-2xl font-extrabold text-primary-dark">Thank you{receipt.is_anonymous ? "" : `, ${receipt.contributor_name.split(" ")[0]}`}!</h1>
+        <h1 className="mt-5 text-2xl text-primary-dark">Thank you{receipt.is_anonymous ? "" : `, ${receipt.contributor_name.split(" ")[0]}`}!</h1>
         <p className="mt-2 text-muted">Your contribution to <strong className="text-ink">{receipt.campaign_title}</strong> has been confirmed.</p>
       </div>
 
       {receipt.is_demo && (
-        <p className="mt-6 flex items-start gap-2 rounded-xl border border-gold/40 bg-gold/10 px-4 py-3 text-sm text-gold-dark">
+        <p className="mt-6 flex items-start gap-2 rounded-md border border-gold/40 bg-gold/10 px-4 py-3 text-sm text-gold-dark">
           <FlaskConical className="mt-0.5 size-4 shrink-0" /> Demo receipt — this payment was simulated. No real money was charged.
         </p>
       )}
 
       <section aria-label="Receipt" className="mt-6 rounded-[var(--radius-card)] border border-line bg-paper p-6 shadow-[var(--shadow-soft)] print:shadow-none">
         <p className="text-xs font-bold tracking-widest text-muted uppercase">Receipt</p>
-        <p className="figure mt-1 text-3xl font-extrabold text-primary">{formatMoney(receipt.amount, receipt.currency)}</p>
+        <p className="figure mt-1 text-3xl text-primary">{formatMoney(receipt.amount, receipt.currency)}</p>
         <dl className="mt-5 space-y-2.5 text-sm">
           {[
             ["Reference", <span key="r" className="font-mono">{receipt.reference}</span>],
@@ -74,10 +76,12 @@ export default async function PaymentSuccessPage({ searchParams }: { searchParam
       )}
 
       <div className="mt-8 flex flex-col gap-3 print:hidden">
-        <Button asChild size="lg"><Link href={`/campaign/${receipt.campaign_slug}`}>Back to campaign</Link></Button>
+        <Button asChild size="lg"><Link href={`/campaign/${receipt.campaign_slug}`}>Back to the list</Link></Button>
         <PrintButton />
       </div>
-      <p className="mt-6 text-center text-xs text-muted print:hidden">Keep this page&apos;s link to see your receipt again.</p>
+      <p className="mt-6 text-center text-xs text-muted print:hidden">
+        Saved under <Link href="/given" className="underline">Gifts you&apos;ve given</Link> on this phone. Keep this page&apos;s link to see your receipt again.
+      </p>
     </div>
   );
 }

@@ -63,15 +63,21 @@ export interface ContributionRow {
   reference: string | null;
   payment_method: string | null;
   failure_reason: string | null;
+  /** Paid straight to the organizer (beta mode); the organizer confirms it. */
+  is_direct: boolean;
+  /** Only for direct payments: the number the guest says they sent from, to match it. */
+  sender_phone: string | null;
+  thanked_at: string | null;
 }
 
 export async function getMyContributions(limit = 1000): Promise<ContributionRow[]> {
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("contributions")
-    // Contributor email/phone are deliberately NOT selected: they were given
-    // for the receipt and the payment provider, not for the organizer.
-    .select("id, campaign_id, contributor_name, is_anonymous, amount, currency, message, status, is_demo, created_at, confirmed_at, campaigns(title, currency), campaign_items(title), transactions(provider_reference, payment_method, failure_reason)")
+    // Contributor email is deliberately NOT selected (it was given for the
+    // receipt). The phone is only shown for direct payments, where the guest
+    // was told the organizer will see it to match the payment.
+    .select("id, campaign_id, contributor_name, contributor_phone, is_anonymous, amount, currency, message, status, is_demo, created_at, confirmed_at, campaigns(title, currency), campaign_items(title), transactions(provider_reference, provider_name, payment_method, failure_reason), contribution_thanks(thanked_at)")
     .order("created_at", { ascending: false })
     .limit(limit);
   if (error) throw new Error(error.message);
@@ -95,6 +101,9 @@ export async function getMyContributions(limit = 1000): Promise<ContributionRow[
       reference: tx?.provider_reference ?? null,
       payment_method: tx?.payment_method ?? null,
       failure_reason: tx?.failure_reason ?? null,
+      is_direct: tx?.provider_name === "direct",
+      sender_phone: tx?.provider_name === "direct" ? row.contributor_phone : null,
+      thanked_at: (Array.isArray(row.contribution_thanks) ? row.contribution_thanks[0] : row.contribution_thanks)?.thanked_at ?? null,
     };
   });
 }
@@ -108,6 +117,7 @@ export async function getDashboardOverview(userId: string) {
     summary,
     activeCampaigns: campaigns.filter((c) => c.status === "active").length,
     recent: contributions.slice(0, 8),
+    all: contributions,
   };
 }
 
@@ -115,4 +125,10 @@ export async function getUnreadNotificationCount(userId: string) {
   const supabase = await createClient();
   const { count } = await supabase.from("notifications").select("id", { count: "exact", head: true }).eq("user_id", userId).eq("is_read", false);
   return count ?? 0;
+}
+
+export async function getCampaignStats(campaignId: string) {
+  const supabase = await createClient();
+  const { data } = await supabase.from("campaign_daily_stats").select("views, shares").eq("campaign_id", campaignId);
+  return (data ?? []).reduce((t, d) => ({ views: t.views + d.views, shares: t.shares + d.shares }), { views: 0, shares: 0 });
 }

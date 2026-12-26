@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
-import { getPublicCampaign } from "@/lib/data/public";
-import { isDemoPayments } from "@/config/site";
+import { getCampaignPayout, getPublicCampaign } from "@/lib/data/public";
+import { isDemoPayments, isDirectPayments } from "@/config/site";
 import { CheckoutFlow } from "@/components/checkout/checkout-flow";
 import { Button } from "@/components/ui/button";
 
@@ -17,13 +17,16 @@ export default async function CheckoutPage({ params, searchParams }: {
   const { item, amount } = await searchParams;
   const campaign = await getPublicCampaign(slug);
   if (!campaign) notFound();
+  const payout = isDirectPayments ? await getCampaignPayout(slug) : null;
+  const exampleOnly = campaign.is_demo && !isDemoPayments;
+  const canPay = campaign.accepts_contributions && !exampleOnly && (!isDirectPayments || payout !== null);
 
   return (
     <div className="mx-auto max-w-2xl px-4 py-6 sm:py-10">
       <Link href={`/campaign/${slug}`} className="inline-flex items-center gap-1.5 text-sm font-medium text-muted hover:text-primary">
-        <ArrowLeft className="size-4" /> Back to campaign
+        <ArrowLeft className="size-4" /> Back to the list
       </Link>
-      {campaign.accepts_contributions ? (
+      {canPay ? (
         <CheckoutFlow
           campaign={{
             slug: campaign.slug,
@@ -43,12 +46,15 @@ export default async function CheckoutPage({ params, searchParams }: {
           initialItemId={item ?? null}
           initialAmount={amount ? Number(amount) : null}
           demoMode={isDemoPayments}
+          payout={payout}
         />
       ) : (
         <div className="mt-10 rounded-[var(--radius-card)] border border-line bg-paper p-8 text-center">
-          <h1 className="text-xl font-bold">This campaign is not accepting contributions</h1>
-          <p className="mt-2 text-muted">It may be paused, finished or private.</p>
-          <Button asChild className="mt-6"><Link href={`/campaign/${slug}`}>Return to campaign</Link></Button>
+          <h1 className="text-xl font-bold">This list is not taking contributions</h1>
+          <p className="mt-2 text-muted">
+            {exampleOnly ? "This is an example list, so it can't receive contributions." : campaign.accepts_contributions ? "The organizer hasn't added where to send contributions yet." : "It may be paused, finished or private."}
+          </p>
+          <Button asChild className="mt-6"><Link href={`/campaign/${slug}`}>Back to the list</Link></Button>
         </div>
       )}
     </div>

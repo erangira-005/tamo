@@ -4,7 +4,9 @@ import { notFound } from "next/navigation";
 import { ExternalLink, Pencil, PartyPopper } from "lucide-react";
 import { site } from "@/config/site";
 import { requireUser } from "@/lib/auth";
-import { getMyCampaign } from "@/lib/data/dashboard";
+import { getCampaignStats, getMyCampaign } from "@/lib/data/dashboard";
+import { isDirectPayments } from "@/config/site";
+import { paymentMethodLabels } from "@/lib/campaign-labels";
 import { campaignTypes, visibilityLabels } from "@/lib/campaign-labels";
 import { campaignUrl, formatDate } from "@/lib/utils";
 import { formatMoney } from "@/lib/utils/money";
@@ -29,6 +31,7 @@ export default async function ManageCampaignPage({ params, searchParams }: { par
   const data = await getMyCampaign(user.id, id);
   if (!data) notFound();
   const { campaign, items, raised, successfulCount, pendingCount } = data;
+  const stats = await getCampaignStats(campaign.id);
   const status = campaign.status as CampaignStatus;
   const url = campaignUrl(site.url, campaign.slug);
   const editable = !["archived", "suspended"].includes(status);
@@ -61,7 +64,7 @@ export default async function ManageCampaignPage({ params, searchParams }: { par
         {campaign.verification_status === "verified" && <Badge tone="success">Verified</Badge>}
       </div>
       {status === "suspended" && (
-        <p className="mb-6 rounded-xl bg-danger/10 px-4 py-3 text-sm text-danger">This campaign was suspended by the Tamo team and is hidden from the public. Contact {""}support to resolve it.</p>
+        <p className="mb-6 rounded-md bg-danger/10 px-4 py-3 text-sm text-danger">This campaign was suspended by the Impano team and is hidden from the public. Contact {""}support to resolve it.</p>
       )}
 
       <div className="grid gap-6 lg:grid-cols-[1fr_340px]">
@@ -69,7 +72,12 @@ export default async function ManageCampaignPage({ params, searchParams }: { par
           <Card>
             <CardContent>
               <FundingSummary raised={raised} target={Number(campaign.target_amount)} currency={campaign.currency} contributors={successfulCount} />
-              {pendingCount > 0 && <p className="mt-3 text-xs text-muted">{pendingCount} payment{pendingCount > 1 ? "s" : ""} pending confirmation (not included above).</p>}
+              {pendingCount > 0 && (
+                <p className="mt-3 text-sm text-muted">
+                  {pendingCount} payment{pendingCount > 1 ? "s" : ""} waiting for confirmation (not included above).{" "}
+                  {isDirectPayments && <Link href="/dashboard/contributions?status=pending" className="font-semibold text-primary underline">Confirm now</Link>}
+                </p>
+              )}
             </CardContent>
           </Card>
 
@@ -105,12 +113,29 @@ export default async function ManageCampaignPage({ params, searchParams }: { par
                 <p className="text-sm text-muted">This campaign is private. Change visibility to Public or Unlisted to share it.</p>
               ) : (
                 <>
-                  <p className="rounded-xl bg-cream px-3 py-2.5 font-mono text-xs break-all">{url}</p>
-                  <ShareButtons url={url} title={campaign.title} compact />
+                  <p className="rounded-md bg-cream px-3 py-2.5 font-mono text-xs break-all">{url}</p>
+                  <ShareButtons url={url} title={campaign.title} slug={campaign.slug} compact />
+                  <p className="text-sm text-muted"><strong className="figure text-ink">{stats.views}</strong> visits · <strong className="figure text-ink">{stats.shares}</strong> shares by guests</p>
                 </>
               )}
             </CardContent>
           </Card>
+          {isDirectPayments && (
+            <Card>
+              <CardHeader><CardTitle>Guests send money to</CardTitle></CardHeader>
+              <CardContent className="text-sm">
+                {campaign.payout_number ? (
+                  <>
+                    <p className="figure text-lg font-bold">{campaign.payout_number.replace(/^\+250/, "0")}</p>
+                    <p className="text-muted">{campaign.payout_name} · {paymentMethodLabels[campaign.payout_method as "mtn_momo"]?.label}</p>
+                    <p className="mt-3 text-muted">Confirm each payment under <Link href="/dashboard/contributions?status=pending" className="font-semibold text-primary underline">Contributions</Link> once it arrives.</p>
+                  </>
+                ) : (
+                  <p className="text-danger">Not set yet. Guests can&apos;t contribute until you add a mobile money number (Edit → Settings).</p>
+                )}
+              </CardContent>
+            </Card>
+          )}
           <Card>
             <CardHeader><CardTitle>Campaign status</CardTitle></CardHeader>
             <CardContent><StatusActions campaignId={campaign.id} status={status} /></CardContent>

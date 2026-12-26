@@ -52,7 +52,7 @@ begin
   values (v_wedding_owner, 'Aline & Eric''s Wedding', 'aline-and-eric-wedding',
     'We are getting married! After six years of friendship and love, we are celebrating with the people who shaped us. '
     || 'Your support towards the venue, food and the little details will help us start this new chapter surrounded by family. Murakoze cyane!',
-    'event', 'wedding', 20000000, '/images/demo/wedding.svg', 'public', 'active',
+    'event', 'wedding', 20000000, '/images/impano/scenes/wedding.jpg', 'public', 'active',
     (current_date + 45), 'Kigali Serena Hotel, Kigali', true,
     'Thank you for being part of our story. We cannot wait to celebrate with you!', now() - interval '35 days', now() - interval '36 days')
   returning id into v_wedding;
@@ -76,7 +76,7 @@ begin
     cover_image_url, visibility, status, event_date, is_demo, thank_you_message, published_at, created_at)
   values (v_keza, 'Keza''s 25th Birthday Wishlist', 'keza-25th-birthday',
     'Quarter of a century! Instead of surprise gifts, here are a few things I would truly love this year. Chip in any amount — every bit counts.',
-    'wishlist', 'birthday', 1980000, '/images/demo/birthday.svg', 'public', 'active',
+    'wishlist', 'birthday', 1980000, '/images/impano/scenes/birthday.jpg', 'public', 'active',
     (current_date + 18), true, 'You made my 25th unforgettable. Thank you!', now() - interval '25 days', now() - interval '26 days')
   returning id into v_birthday;
 
@@ -96,7 +96,7 @@ begin
   values (v_jp, 'Help Jean-Paul finish his engineering degree', 'jean-paul-engineering-degree',
     'I am in my final year of Civil Engineering. A family emergency used my tuition savings, and I need RWF 3,500,000 '
     || 'to cover the last two semesters and my final project materials. Every contribution brings me closer to graduation.',
-    'personal_goal', 'education', 3500000, '/images/demo/university.svg', 'public', 'active',
+    'personal_goal', 'education', 3500000, '/images/impano/scenes/graduation.jpg', 'public', 'active',
     now() + interval '75 days', true, 'Your support keeps my dream alive. I will make you proud.', now() - interval '50 days', now() - interval '52 days')
   returning id into v_university;
 
@@ -105,15 +105,15 @@ begin
     cover_image_url, visibility, status, event_date, location, is_demo, thank_you_message, published_at, created_at)
   values (v_divine, 'Divine & Patrick''s Housewarming', 'divine-patrick-housewarming',
     'We finally have our own home in Kicukiro! Help us fill it with the essentials. Join us for brochettes on the day.',
-    'wishlist', 'housewarming', 3400000, '/images/demo/housewarming.svg', 'public', 'active',
+    'wishlist', 'housewarming', 3400000, '/images/impano/scenes/moving.jpg', 'public', 'active',
     (current_date + 12), 'Kicukiro, Kigali', true, 'Our home is warmer because of you. Murakoze!', now() - interval '15 days', now() - interval '16 days')
   returning id into v_house;
 
   insert into public.campaign_items (campaign_id, title, description, item_type, target_amount, display_order) values
     (v_house, 'Refrigerator', 'Double-door fridge for the family', 'wishlist_item', 850000, 1),
     (v_house, 'Television', '50-inch smart TV for the living room', 'wishlist_item', 650000, 2),
-    (v_house, 'Sofa', 'Three-seater sofa for visitors', 'wishlist_item', 1200000, 3),
-    (v_house, 'Bed', 'Queen bed frame and mattress', 'wishlist_item', 700000, 4);
+    (v_house, 'Pair of armchairs', 'Two reading chairs for the living room', 'wishlist_item', 1200000, 3),
+    (v_house, 'Bedding set', 'Queen bedding, pillows and a warm duvet', 'wishlist_item', 700000, 4);
   select id into v_fridge from public.campaign_items where campaign_id = v_house and display_order = 1;
   select id into v_tv from public.campaign_items where campaign_id = v_house and display_order = 2;
   select id into v_sofa from public.campaign_items where campaign_id = v_house and display_order = 3;
@@ -177,6 +177,16 @@ begin
          case when ins.status = 'failed' then 'Demo: customer did not approve the prompt' end,
          ins.created_at, ins.confirmed_at
   from ins;
+
+  -- Product pictures (3D renders by Elvis, made for Impano)
+  update public.campaign_items set image_url = '/images/impano/products/' || case title
+      when 'Wireless earbuds' then 'headphones.jpg' when 'Laptop' then 'laptop.jpg'
+      when 'Refrigerator' then 'fridge.jpg' when 'Television' then 'tv.jpg'
+      when 'Pair of armchairs' then 'armchair.jpg' when 'Bedding set' then 'linen.jpg' when 'Birthday experience' then 'dinner.jpg' end
+  where title in ('Wireless earbuds', 'Laptop', 'Refrigerator', 'Television', 'Pair of armchairs', 'Bedding set', 'Birthday experience');
+  update public.campaign_items set image_url = '/images/impano/scenes/' || case title
+      when 'Nyungwe Forest trip' then 'journey.jpg' end
+  where title in ('Nyungwe Forest trip');
 
   -- Mark fully funded wishlist items
   update public.campaign_items i set status = 'funded'

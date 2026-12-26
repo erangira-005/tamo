@@ -1,221 +1,181 @@
+/* eslint-disable @next/next/no-img-element -- local, pre-sized scene images */
 import Link from "next/link";
-import { ArrowRight, BadgeCheck, EyeOff, Link2, ListChecks, LockKeyhole, PenLine, Receipt, Sparkles, WalletCards } from "lucide-react";
+import { ArrowRight, Check, Search } from "lucide-react";
 import { brand } from "@/config/brand";
+import { isDirectPayments, site } from "@/config/site";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { ProgressBar } from "@/components/ui/progress";
 import { CampaignCard } from "@/components/campaigns/campaign-card";
-import { EmptyState } from "@/components/ui/empty-state";
-import { campaignTypes } from "@/lib/campaign-labels";
 import { listPublicCampaigns } from "@/lib/data/public";
-import type { CampaignType } from "@/types";
+import { formatMoney } from "@/lib/utils/money";
+
+const occasions = [
+  { label: "Weddings", image: "wedding" },
+  { label: "Birthdays", image: "birthday" },
+  { label: "Baby showers", image: "baby" },
+  { label: "Graduations", image: "graduation" },
+  { label: "New homes", image: "moving" },
+  { label: "Studies", image: "study" },
+  { label: "Starting a business", image: "business" },
+  { label: "Honeymoons & trips", image: "honeymoon" },
+];
+
+const scene = (name: string) => `/images/impano/scenes/${name}.jpg`;
 
 export default async function HomePage() {
   const featured = await listPublicCampaigns({ limit: 6 }).catch(() => []);
-  const hasDemo = featured.some((c) => c.is_demo);
 
   return (
     <>
       {/* HERO */}
-      <section className="relative overflow-hidden">
-        <div className="mx-auto grid max-w-6xl items-center gap-12 px-4 pt-12 pb-16 sm:px-6 md:pt-20 lg:grid-cols-[1.05fr_1fr] lg:pb-24">
-          <div>
-            <p className="inline-flex items-center gap-2 rounded-full border border-gold/40 bg-paper px-3 py-1 text-xs font-semibold text-gold-dark">
-              <Sparkles className="size-3.5" aria-hidden /> Celebrations, gifts &amp; goals — together
-            </p>
-            <h1 className="mt-5 text-[40px] leading-[1.05] font-extrabold text-primary-dark sm:text-6xl">
-              Big moments are better when we celebrate together.
-            </h1>
-            <p className="mt-5 max-w-xl text-lg leading-relaxed text-muted">
-              Create beautiful campaign pages, share your goals with the people you love, and let everyone contribute towards making your dreams possible.
-            </p>
-            <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-              <Button asChild size="lg"><Link href="/dashboard/campaigns/new">Create a campaign <ArrowRight /></Link></Button>
-              <Button asChild size="lg" variant="secondary"><Link href="/explore">Explore campaigns</Link></Button>
-            </div>
-            <p className="mt-5 text-sm text-muted">Free to create · Contributors don&apos;t need an account · MTN MoMo, Airtel Money &amp; cards (coming soon)</p>
+      <section className="bg-wall">
+        <div className="mx-auto max-w-6xl px-4 pt-12 text-center sm:px-6 md:pt-16">
+          <h1 className="mx-auto max-w-3xl text-[44px] text-primary sm:text-6xl md:text-7xl">The gifts you&apos;d really love</h1>
+          <p className="mx-auto mt-5 max-w-xl text-lg leading-relaxed text-ink/80">
+            Make one list for your wedding, your baby, your new home or your next big step. Friends give a gift from it, or put money
+            together for a fridge, a flight or your school fees.
+          </p>
+          <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
+            <Button asChild size="lg"><Link href="/dashboard/campaigns/new">Create your list</Link></Button>
+            <Button asChild size="lg" variant="secondary">
+              <Link href={`/campaign/${site.exampleListSlug}`}>See an example</Link>
+            </Button>
           </div>
-          <HeroVisual />
         </div>
+        <img src={scene("hero")} alt="" className="mx-auto mt-10 block aspect-[16/9] w-full max-w-6xl object-cover sm:aspect-[16/7]" />
       </section>
 
-      {/* CATEGORIES */}
-      <section className="mx-auto max-w-6xl px-4 py-16 sm:px-6">
-        <SectionHeading eyebrow="What you can create" title="One link for every kind of big moment" />
-        <div className="mt-10 grid gap-5 md:grid-cols-3">
-          {(Object.keys(campaignTypes) as CampaignType[]).map((type) => {
-            const t = campaignTypes[type];
-            return (
-              <Link key={type} href={`/explore?type=${type}`} className="group overflow-hidden rounded-[var(--radius-card)] border border-line bg-paper shadow-[var(--shadow-soft)] transition-shadow hover:shadow-[var(--shadow-lift)]">
-                {/* eslint-disable-next-line @next/next/no-img-element -- local SVG illustration */}
-                <img src={t.cover} alt="" className="aspect-[16/9] w-full object-cover" />
-                <div className="p-6">
-                  <div className="flex items-center gap-2.5">
-                    <t.icon className="size-5 text-gold-dark" aria-hidden />
-                    <h3 className="text-xl font-bold">{t.plural}</h3>
-                  </div>
-                  <p className="mt-2 text-sm leading-relaxed text-muted">{t.description}</p>
-                  <span className="mt-4 inline-flex items-center gap-1 text-sm font-semibold text-primary">
-                    Explore {t.plural.toLowerCase()} <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" />
-                  </span>
-                </div>
-              </Link>
-            );
-          })}
-        </div>
+      {/* FIND */}
+      <section className="border-b border-line bg-paper">
+        <form action="/explore" className="mx-auto flex max-w-6xl flex-col gap-3 px-4 py-5 sm:flex-row sm:items-center sm:px-6" role="search">
+          <label htmlFor="find" className="font-semibold whitespace-nowrap">Looking for someone&apos;s list?</label>
+          <div className="relative flex-1">
+            <Search className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-muted" aria-hidden />
+            <Input id="find" name="q" placeholder="Their name or the occasion" className="pl-10" />
+          </div>
+          <Button type="submit" variant="secondary">Find it</Button>
+        </form>
       </section>
 
       {/* HOW IT WORKS */}
-      <section id="how-it-works" className="scroll-mt-20 bg-primary text-paper">
-        <div className="mx-auto max-w-6xl px-4 py-20 sm:px-6">
-          <SectionHeading eyebrow="How it works" title="Replace the WhatsApp spreadsheet in three steps" light />
-          <ol className="mt-12 grid gap-6 md:grid-cols-3">
-            {[
-              { icon: PenLine, title: "Create your campaign", text: "Add your story, a cover photo and a target. Split it into budget categories or list the gifts you'd love." },
-              { icon: Link2, title: "Share your link", text: "Send one link to your WhatsApp groups, family and friends. It opens in any phone browser — no app needed." },
-              { icon: WalletCards, title: "Receive contributions", text: "Every confirmed contribution is tracked automatically with the giver's name and message. No more manual lists." },
-            ].map((step, i) => (
-              <li key={step.title} className="relative rounded-[var(--radius-card)] border border-paper/10 bg-paper/[0.04] p-7">
-                <span className="figure absolute top-6 right-6 text-5xl font-extrabold text-paper/10">0{i + 1}</span>
-                <div className="grid size-12 place-items-center rounded-2xl bg-gold text-primary-dark">
-                  <step.icon className="size-5" aria-hidden />
-                </div>
-                <h3 className="mt-5 text-lg font-bold">{step.title}</h3>
-                <p className="mt-2 text-sm leading-relaxed text-paper/75">{step.text}</p>
-              </li>
-            ))}
-          </ol>
+      <section id="how-it-works" className="mx-auto max-w-6xl scroll-mt-20 px-4 py-16 sm:px-6 md:py-20">
+        <h2 className="text-3xl sm:text-4xl">Three steps, about five minutes</h2>
+        <ol className="mt-10 grid gap-8 md:grid-cols-3">
+          {[
+            { title: "Choose what you'd love", text: "Add gifts with a price, split a wedding budget into parts, or set a goal like a trip or school fees.", image: "shelf" },
+            { title: "Send one link", text: "Every list has its own page with your photo and story. It opens straight from WhatsApp, and guests don't need an account.", image: "groupgift" },
+            {
+              title: "It really happens",
+              text: isDirectPayments
+                ? "Guests send mobile money straight to you. You confirm what arrives, and everyone sees each gift fill up."
+                : "Everyone sees each gift fill up as contributions are confirmed.",
+              image: "festive",
+            },
+          ].map((step, i) => (
+            <li key={step.title}>
+              <img src={scene(step.image)} alt="" className="aspect-[4/3] w-full rounded-lg object-cover" />
+              <p className="mt-4 text-sm font-semibold text-primary">Step {i + 1}</p>
+              <h3 className="mt-1 text-lg font-semibold">{step.title}</h3>
+              <p className="mt-1.5 text-muted">{step.text}</p>
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      {/* OCCASIONS */}
+      <section className="mx-auto max-w-6xl px-4 pb-16 sm:px-6 md:pb-20">
+        <h2 className="text-3xl sm:text-4xl">Whatever you&apos;re celebrating</h2>
+        <p className="mt-3 max-w-xl text-muted">Big days, small ones and fresh starts. If people are asking what to bring, you&apos;ve got a reason to make a list.</p>
+        <div className="mt-8 grid grid-cols-2 gap-4 sm:gap-5 md:grid-cols-4">
+          {occasions.map((o) => (
+            <Link key={o.label} href="/dashboard/campaigns/new" className="group">
+              <div className="overflow-hidden rounded-lg">
+                <img src={scene(o.image)} alt="" className="aspect-[4/3] w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]" />
+              </div>
+              <p className="serif mt-3 text-xl">{o.label}</p>
+            </Link>
+          ))}
+        </div>
+      </section>
+
+      {/* GROUP GIFT */}
+      <section className="bg-leaf text-[#eef1e8]">
+        <div className="mx-auto grid max-w-6xl items-center gap-10 px-4 py-16 sm:px-6 md:grid-cols-2 md:py-20">
+          <img src={scene("groupgift")} alt="" className="aspect-[6/6.6] w-full rounded-lg object-cover" />
+          <div>
+            <h2 className="text-3xl text-white sm:text-[40px]">Nobody has to buy the fridge alone</h2>
+            <p className="mt-4 text-[#cfdacb]">
+              Any gift can be shared, from a fridge to a 35,000 RWF basket. Everyone gives what they can, and the page shows how much is left.
+            </p>
+            <ul className="mt-6">
+              {([["Uncle Théogène", 200000], ["The team at work", 300000], ["Divine", 100000], ["A friend, quietly", 50000]] as const).map(([who, amount]) => (
+                <li key={who} className="flex justify-between border-b border-white/20 py-3 tabular-nums">
+                  <span>{who}</span><strong className="font-semibold">{formatMoney(amount)}</strong>
+                </li>
+              ))}
+            </ul>
+            <ProgressBar percent={76} onDark className="mt-5" label="Example fridge progress" />
+            <div className="mt-2 flex justify-between text-lg tabular-nums">
+              <span>650,000 RWF raised</span><span className="text-[#cfdacb]">200,000 RWF to go</span>
+            </div>
+          </div>
         </div>
       </section>
 
       {/* FEATURED */}
-      <section className="mx-auto max-w-6xl px-4 py-20 sm:px-6">
-        <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
-          <SectionHeading eyebrow="Featured campaigns" title="See what people are celebrating" align="left" />
-          <Button asChild variant="secondary"><Link href="/explore">View all <ArrowRight /></Link></Button>
-        </div>
-        {hasDemo && (
-          <p className="mt-4 rounded-xl border border-gold/40 bg-gold/10 px-4 py-3 text-sm text-gold-dark">
-            These are <strong>demonstration campaigns</strong> with fictional people. Contributions to them use simulated payments only.
-          </p>
-        )}
-        {featured.length > 0 ? (
+      {featured.length > 0 && (
+        <section className="mx-auto max-w-6xl px-4 py-16 sm:px-6 md:py-20">
+          <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+            <h2 className="text-3xl sm:text-4xl">Lists people are sharing</h2>
+            <Button asChild variant="secondary"><Link href="/explore">See all <ArrowRight /></Link></Button>
+          </div>
           <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {featured.map((c) => <CampaignCard key={c.slug} campaign={c} />)}
           </div>
-        ) : (
-          <EmptyState className="mt-8" icon={Sparkles} title="No public campaigns yet" description="Be the first to create one." action={<Button asChild><Link href="/dashboard/campaigns/new">Create a campaign</Link></Button>} />
-        )}
-      </section>
+        </section>
+      )}
 
       {/* TRUST */}
-      <section className="border-y border-line bg-paper">
-        <div className="mx-auto max-w-6xl px-4 py-20 sm:px-6">
-          <SectionHeading eyebrow="Built on trust" title="Clear records for organizers. Peace of mind for contributors." />
-          <div className="mt-12 grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
-            {[
-              { icon: ListChecks, title: "Transparent tracking", text: "Progress only counts payments that are confirmed — never pending or failed ones." },
-              { icon: Receipt, title: "Payment confirmation", text: "Contributors get a receipt with a reference number once their payment is confirmed." },
-              { icon: EyeOff, title: "Privacy options", text: "Give anonymously, and organizers can hide names or amounts from the public page." },
-              { icon: LockKeyhole, title: "Secure accounts", text: "Organizer accounts use industry-standard authentication. Only you can manage your campaigns." },
-            ].map((f) => (
-              <div key={f.title}>
-                <f.icon className="size-6 text-primary" aria-hidden />
-                <h3 className="mt-4 font-bold">{f.title}</h3>
-                <p className="mt-1.5 text-sm leading-relaxed text-muted">{f.text}</p>
+      <section className="border-t border-line bg-paper">
+        <div className="mx-auto grid max-w-6xl gap-10 px-4 py-16 sm:px-6 md:grid-cols-[1fr_1.2fr] md:py-20">
+          <div>
+            <h2 className="text-3xl sm:text-4xl">You&apos;ll always know where your money is</h2>
+            <p className="mt-4 text-muted">Giving online should feel as certain as handing it over in an envelope.</p>
+          </div>
+          <dl className="divide-y divide-line border-t border-line">
+            {(isDirectPayments
+              ? [
+                  ["It goes straight to them", "You send mobile money directly to the person celebrating. Impano never holds it."],
+                  ["Nothing counts until it arrives", "A contribution appears on the page only once the organizer confirms they received it."],
+                  ["You keep a receipt", "Your receipt page shows when your gift was confirmed, so you're never left wondering."],
+                  ["Private things stay private", "Give anonymously if you like. Your email is never shown, and your phone only to the organizer."],
+                ]
+              : [
+                  ["Only confirmed payments count", "Progress never includes pending or failed payments."],
+                  ["You keep a receipt", "Every contribution has a receipt with its own reference."],
+                  ["Private things stay private", "Give anonymously, and organizers can hide names or amounts."],
+                ]
+            ).map(([title, text]) => (
+              <div key={title} className="grid gap-1 py-5 sm:grid-cols-[1fr_1.3fr] sm:gap-6">
+                <dt className="serif text-xl">{title}</dt>
+                <dd className="text-muted">{text}</dd>
               </div>
             ))}
-          </div>
-          <p className="mx-auto mt-12 max-w-2xl text-center text-xs leading-relaxed text-muted">
-            {brand.name} provides tools to organize contributions. We do not verify every campaign — only give to people you know and trust.
-            See <Link href="/help" className="underline">Help</Link> and <Link href="/terms" className="underline">Terms</Link>.
-          </p>
+          </dl>
         </div>
       </section>
 
       {/* CTA */}
-      <section className="mx-auto max-w-6xl px-4 py-20 sm:px-6">
-        <div className="relative overflow-hidden rounded-[2rem] bg-primary-dark px-6 py-14 text-center text-paper sm:px-12">
-          {/* eslint-disable-next-line @next/next/no-img-element -- decorative */}
-          <img src="/images/community.svg" alt="" className="absolute inset-0 size-full object-cover opacity-20" />
-          <div className="relative">
-            <BadgeCheck className="mx-auto size-8 text-gold" aria-hidden />
-            <h2 className="mx-auto mt-4 max-w-2xl text-3xl font-extrabold sm:text-4xl">{brand.tagline}</h2>
-            <p className="mx-auto mt-3 max-w-lg text-paper/75">Set up your campaign in minutes and share it with everyone who wants to be part of your moment.</p>
-            <Button asChild size="lg" variant="gold" className="mt-8"><Link href="/dashboard/campaigns/new">Create your campaign</Link></Button>
-          </div>
+      <section className="bg-wall">
+        <div className="mx-auto max-w-6xl px-4 py-20 text-center sm:px-6">
+          <h2 className="mx-auto max-w-2xl text-4xl text-primary sm:text-5xl">What would you put on yours?</h2>
+          <Button asChild size="lg" className="mt-8"><Link href="/dashboard/campaigns/new">Create your list</Link></Button>
+          <p className="mt-6 flex flex-wrap items-center justify-center gap-x-2 text-sm text-ink/70">
+            <Check className="size-4" aria-hidden /> Free to create · Guests don&apos;t need an account · {brand.meaning}
+          </p>
         </div>
       </section>
     </>
-  );
-}
-
-function SectionHeading({ eyebrow, title, light, align = "center" }: { eyebrow: string; title: string; light?: boolean; align?: "center" | "left" }) {
-  return (
-    <div className={align === "center" ? "mx-auto max-w-2xl text-center" : ""}>
-      <p className={`text-xs font-bold tracking-[0.16em] uppercase ${light ? "text-gold" : "text-gold-dark"}`}>{eyebrow}</p>
-      <h2 className={`mt-3 text-3xl leading-tight font-extrabold sm:text-4xl ${light ? "text-paper" : "text-primary-dark"}`}>{title}</h2>
-    </div>
-  );
-}
-
-/** Desktop + phone composition built from real UI pieces (no stock image needed). */
-function HeroVisual() {
-  return (
-    <div className="relative mx-auto w-full max-w-[540px]" aria-hidden>
-      <div className="absolute -top-8 -right-6 size-56 rounded-full bg-gold/25 blur-3xl" />
-      <div className="absolute -bottom-10 -left-8 size-56 rounded-full bg-primary/15 blur-3xl" />
-      {/* desktop */}
-      <div className="relative rounded-2xl border border-line bg-paper shadow-[var(--shadow-lift)]">
-        <div className="flex items-center gap-1.5 border-b border-line px-4 py-3">
-          <span className="size-2.5 rounded-full bg-line" /><span className="size-2.5 rounded-full bg-line" /><span className="size-2.5 rounded-full bg-line" />
-          <span className="ml-3 h-5 flex-1 rounded-full bg-cream px-3 text-[10px] leading-5 text-muted">tamo.rw/campaign/aline-and-eric-wedding</span>
-        </div>
-        <div className="grid grid-cols-[1.3fr_1fr] gap-4 p-4">
-          <div>
-            {/* eslint-disable-next-line @next/next/no-img-element -- local SVG */}
-            <img src="/images/demo/wedding.svg" alt="" className="aspect-[16/10] w-full rounded-xl object-cover" />
-            <p className="mt-3 text-sm font-bold">Aline &amp; Eric&apos;s Wedding</p>
-            <div className="mt-2 space-y-2">
-              {[["Venue", 36], ["Catering", 27], ["Photography", 100]].map(([label, p]) => (
-                <div key={label as string}>
-                  <div className="flex justify-between text-[10px] text-muted"><span>{label}</span><span>{p}%</span></div>
-                  <ProgressBar percent={p as number} size="sm" />
-                </div>
-              ))}
-            </div>
-          </div>
-          <div className="rounded-xl bg-cream p-3">
-            <p className="figure text-lg font-extrabold text-primary">RWF 8,450,000</p>
-            <p className="text-[10px] text-muted">raised of RWF 20,000,000</p>
-            <ProgressBar percent={42} className="mt-2" />
-            <div className="mt-3 h-8 rounded-full bg-primary text-center text-[11px] leading-8 font-semibold text-paper">Contribute now</div>
-            <div className="mt-3 space-y-2">
-              {["Claudine M.", "Uwimana family", "Anonymous"].map((n) => (
-                <div key={n} className="flex items-center gap-2">
-                  <span className="size-5 rounded-full bg-sage" /><span className="text-[10px] font-semibold">{n}</span>
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
-      </div>
-      {/* phone */}
-      <div className="absolute -bottom-10 -left-4 w-[170px] rounded-[1.6rem] border-[5px] border-primary-dark bg-paper p-2.5 shadow-[var(--shadow-lift)] sm:-left-10 sm:w-[190px]">
-        <div className="mx-auto mb-2 h-1 w-10 rounded-full bg-line" />
-        {/* eslint-disable-next-line @next/next/no-img-element -- local SVG */}
-        <img src="/images/demo/birthday.svg" alt="" className="aspect-[4/3] w-full rounded-lg object-cover" />
-        <p className="mt-2 text-[11px] font-bold">Laptop</p>
-        <ProgressBar percent={32} size="sm" className="mt-1.5" />
-        <p className="mt-1 text-[9px] text-muted">RWF 300,000 of 950,000</p>
-        <div className="mt-2 grid grid-cols-2 gap-1">
-          <div className="h-6 rounded-full bg-primary text-center text-[9px] leading-6 font-semibold text-paper">Chip in</div>
-          <div className="h-6 rounded-full border border-line text-center text-[9px] leading-6 font-semibold">Gift rest</div>
-        </div>
-      </div>
-      <div className="absolute -top-4 right-4 rounded-2xl border border-line bg-paper px-3 py-2 shadow-[var(--shadow-soft)]">
-        <p className="text-[10px] text-muted">New contribution</p>
-        <p className="figure text-sm font-bold text-success">+ RWF 50,000</p>
-      </div>
-    </div>
   );
 }

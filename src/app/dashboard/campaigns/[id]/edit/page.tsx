@@ -40,6 +40,9 @@ export default async function EditCampaignPage({ params }: { params: Promise<{ i
     show_contribution_amounts: campaign.show_contribution_amounts,
     thank_you_message: campaign.thank_you_message ?? "",
     deadline: toLocalInput(campaign.deadline),
+    payout_method: (campaign.payout_method as "mtn_momo" | "airtel_money" | null) ?? "mtn_momo",
+    payout_number: campaign.payout_number ? campaign.payout_number.replace(/^\+250/, "0") : "",
+    payout_name: campaign.payout_name ?? "",
   };
 
   return (

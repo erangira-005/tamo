@@ -8,12 +8,12 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
         <Logo />
         <main id="main" className="mx-auto flex w-full max-w-sm flex-1 flex-col justify-center py-10">{children}</main>
       </div>
-      <aside className="relative hidden overflow-hidden bg-primary lg:block" aria-hidden>
-        {/* eslint-disable-next-line @next/next/no-img-element -- decorative local SVG */}
-        <img src="/images/community.svg" alt="" className="absolute inset-0 size-full object-cover opacity-60" />
-        <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-primary-dark to-transparent p-12 pt-32">
-          <p className="max-w-md text-3xl leading-tight font-extrabold text-paper">{brand.tagline}</p>
-          <p className="mt-3 max-w-sm text-paper/75">Weddings, birthdays, wishlists and goals — organized in one place.</p>
+      <aside className="relative hidden overflow-hidden bg-wall lg:block" aria-hidden>
+        {/* eslint-disable-next-line @next/next/no-img-element -- decorative local image */}
+        <img src="/images/impano/scenes/groupgift.jpg" alt="" className="absolute inset-0 size-full object-cover" />
+        <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-ink/80 to-transparent p-12 pt-40">
+          <p className="serif max-w-md text-4xl leading-tight text-white">{brand.tagline}</p>
+          <p className="mt-3 max-w-sm text-white/80">Weddings, birthdays, new homes and big steps, all in one list.</p>
         </div>
       </aside>
     </div>

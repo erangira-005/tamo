@@ -16,6 +16,7 @@ import { saveCampaign } from "@/app/dashboard/campaigns/actions";
 import { campaignTypes, categoryLabel, eventCategories, visibilityLabels } from "@/lib/campaign-labels";
 import { campaignBasicsSchema, campaignFormSchema, campaignSettingsSchema, computeCampaignTarget, fieldErrors } from "@/lib/validations/campaign";
 import { cn } from "@/lib/utils";
+import { isDirectPayments } from "@/config/site";
 import { formatMoney, parseAmount } from "@/lib/utils/money";
 import type { CampaignType, Visibility } from "@/types";
 
@@ -45,6 +46,9 @@ export interface WizardValues {
   show_contribution_amounts: boolean;
   thank_you_message: string;
   deadline: string;
+  payout_method: "mtn_momo" | "airtel_money";
+  payout_number: string;
+  payout_name: string;
 }
 
 const STEPS = ["Type", "Details", "Goals", "Settings", "Preview"] as const;
@@ -78,6 +82,7 @@ export function CampaignWizard({ userId, initial, campaignId, isPublished }: {
     initial ?? {
       campaign_type: null, title: "", description: "", event_category: "", cover_image_url: null, event_date: "", location: "",
       target: "", items: [], visibility: "public", show_contributor_names: true, show_contribution_amounts: true, thank_you_message: "", deadline: "",
+      payout_method: "mtn_momo", payout_number: "", payout_name: "",
     },
   );
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -108,6 +113,9 @@ export function CampaignWizard({ userId, initial, campaignId, isPublished }: {
       // datetime-local has no timezone; convert in the browser so the
       // deadline means the contributor's local time, not the server's.
       deadline: v.deadline ? new Date(v.deadline).toISOString() : "",
+      payout_method: v.payout_number ? v.payout_method : undefined,
+      payout_number: v.payout_number,
+      payout_name: v.payout_name,
       publish,
     };
   }
@@ -137,6 +145,10 @@ export function CampaignWizard({ userId, initial, campaignId, isPublished }: {
     if (current === 3) {
       const r = campaignSettingsSchema.safeParse(toPayload(false));
       if (!r.success) errs = fieldErrors(r.error);
+      if (isDirectPayments && v.visibility !== "private") {
+        if (!v.payout_number.trim()) errs.payout_number = "Guests need a number to send contributions to";
+        if (v.payout_name.trim().length < 2) errs.payout_name = "Enter the name registered on this number";
+      }
     }
     setErrors(errs);
     return Object.keys(errs).length === 0;
@@ -203,16 +215,16 @@ export function CampaignWizard({ userId, initial, campaignId, isPublished }: {
       <div className="rounded-[var(--radius-card)] border border-line bg-paper p-5 shadow-[var(--shadow-soft)] sm:p-8">
         {step === 0 && (
           <div>
-            <h2 className="text-2xl font-extrabold">What are you raising for?</h2>
+            <h2 className="text-2xl">What are you raising for?</h2>
             <p className="mt-1 text-muted">You can&apos;t change the type later, but everything else is editable.</p>
             <div className="mt-6 grid gap-3" role="radiogroup" aria-label="Campaign type">
               {(Object.keys(campaignTypes) as CampaignType[]).map((t) => {
                 const info = campaignTypes[t];
                 return (
                   <button key={t} type="button" role="radio" aria-checked={type === t} onClick={() => chooseType(t)}
-                    className={cn("flex items-center gap-4 rounded-2xl border p-4 text-left transition-colors sm:p-5",
+                    className={cn("flex items-center gap-4 rounded-lg border p-4 text-left transition-colors sm:p-5",
                       type === t ? "border-primary bg-primary/[0.04] ring-1 ring-primary" : "border-line hover:border-primary/40")}>
-                    <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-sage text-primary"><info.icon className="size-6" /></span>
+                    <span className="grid size-12 shrink-0 place-items-center rounded-lg bg-sage text-primary"><info.icon className="size-6" /></span>
                     <span className="flex-1">
                       <span className="block font-bold">{info.label}</span>
                       <span className="block text-sm text-muted">{info.description}</span>
@@ -228,7 +240,7 @@ export function CampaignWizard({ userId, initial, campaignId, isPublished }: {
 
         {step === 1 && type && (
           <div className="space-y-5">
-            <h2 className="text-2xl font-extrabold">Tell people about it</h2>
+            <h2 className="text-2xl">Tell people about it</h2>
             <Field label="Campaign title" htmlFor="title" error={err("title")}>
               <Input id="title" value={v.title} maxLength={120} onChange={(e) => set("title", e.target.value)} placeholder={type === "event" ? "Aline & Eric's Wedding" : type === "wishlist" ? "Keza's 25th Birthday Wishlist" : "Help me finish my degree"} aria-invalid={Boolean(err("title"))} />
             </Field>
@@ -260,7 +272,7 @@ export function CampaignWizard({ userId, initial, campaignId, isPublished }: {
 
         {step === 2 && type && (
           <div>
-            <h2 className="text-2xl font-extrabold">{type === "event" ? "Budget breakdown" : type === "wishlist" ? "Your wishlist" : "Your target"}</h2>
+            <h2 className="text-2xl">{type === "event" ? "Budget breakdown" : type === "wishlist" ? "Your wishlist" : "Your target"}</h2>
             <p className="mt-1 text-muted">
               {type === "event" && "Split your budget into categories guests can contribute to. The overall target is the sum of the categories."}
               {type === "wishlist" && "Add the gifts you'd love. Several people can chip in towards one item. The target is the sum of all items."}
@@ -276,7 +288,7 @@ export function CampaignWizard({ userId, initial, campaignId, isPublished }: {
             {type !== "personal_goal" && (
               <div className="mt-6 space-y-3">
                 {v.items.map((item, idx) => (
-                  <div key={item.key} className="rounded-2xl border border-line bg-cream/40 p-4">
+                  <div key={item.key} className="rounded-lg border border-line bg-cream/40 p-4">
                     <div className="flex items-start gap-2">
                       <GripVertical className="mt-3 size-4 shrink-0 text-muted/50" aria-hidden />
                       <div className="grid flex-1 gap-3 sm:grid-cols-[1fr_170px]">
@@ -315,21 +327,46 @@ export function CampaignWizard({ userId, initial, campaignId, isPublished }: {
               </div>
             )}
 
-            <div className="mt-6 flex items-center justify-between rounded-2xl bg-primary px-5 py-4 text-paper">
+            <div className="mt-6 flex items-center justify-between rounded-lg bg-primary px-5 py-4 text-paper">
               <span className="text-sm text-paper/80">Overall target</span>
-              <span className="figure text-xl font-extrabold">{formatMoney(computedTarget)}</span>
+              <span className="figure text-xl">{formatMoney(computedTarget)}</span>
             </div>
           </div>
         )}
 
         {step === 3 && (
           <div>
-            <h2 className="text-2xl font-extrabold">Privacy &amp; settings</h2>
+            <h2 className="text-2xl">Privacy &amp; settings</h2>
+            {isDirectPayments && (
+              <fieldset className="mt-6 rounded-lg border border-gold/40 bg-gold/10 p-4 sm:p-5">
+                <legend className="px-1 text-sm font-bold">Where should guests send money?</legend>
+                <p className="mb-4 text-sm text-muted">
+                  Guests send mobile money straight to you, then you confirm each payment in your dashboard. Impano never holds the money.
+                  This number is shown to people who open your contribution page.
+                </p>
+                <div className="grid gap-4 sm:grid-cols-[160px_1fr]">
+                  <Field label="Service" htmlFor="payout_method">
+                    <NativeSelect id="payout_method" value={v.payout_method} onChange={(e) => set("payout_method", e.target.value as "mtn_momo")}>
+                      <option value="mtn_momo">MTN MoMo</option>
+                      <option value="airtel_money">Airtel Money</option>
+                    </NativeSelect>
+                  </Field>
+                  <Field label="Mobile money number" htmlFor="payout_number" error={err("payout_number")}>
+                    <Input id="payout_number" type="tel" inputMode="tel" placeholder="078 123 4567" value={v.payout_number}
+                      onChange={(e) => set("payout_number", e.target.value)} aria-invalid={Boolean(err("payout_number"))} />
+                  </Field>
+                  <Field label="Name on this number" htmlFor="payout_name" error={err("payout_name")} className="sm:col-span-2"
+                    hint="Exactly as it appears when someone sends money to it, so guests know they've got the right person.">
+                    <Input id="payout_name" value={v.payout_name} maxLength={80} onChange={(e) => set("payout_name", e.target.value)} aria-invalid={Boolean(err("payout_name"))} />
+                  </Field>
+                </div>
+              </fieldset>
+            )}
             <fieldset className="mt-6">
               <legend className="mb-2 text-sm font-semibold">Who can see this campaign?</legend>
               <div className="grid gap-2 sm:grid-cols-3">
                 {(Object.keys(visibilityLabels) as Visibility[]).map((vis) => (
-                  <label key={vis} className={cn("cursor-pointer rounded-2xl border p-4 transition-colors", v.visibility === vis ? "border-primary ring-1 ring-primary" : "border-line hover:border-primary/40")}>
+                  <label key={vis} className={cn("cursor-pointer rounded-lg border p-4 transition-colors", v.visibility === vis ? "border-primary ring-1 ring-primary" : "border-line hover:border-primary/40")}>
                     <input type="radio" name="visibility" value={vis} checked={v.visibility === vis} onChange={() => set("visibility", vis)} className="sr-only" />
                     <span className="block font-semibold">{visibilityLabels[vis].label}</span>
                     <span className="mt-1 block text-xs text-muted">{visibilityLabels[vis].description}</span>
@@ -337,7 +374,7 @@ export function CampaignWizard({ userId, initial, campaignId, isPublished }: {
                 ))}
               </div>
             </fieldset>
-            <div className="mt-6 divide-y divide-line rounded-2xl border border-line px-4">
+            <div className="mt-6 divide-y divide-line rounded-lg border border-line px-4">
               <SwitchRow id="show_names" label="Show contributor names" description="When off, everyone appears as “Anonymous” publicly." checked={v.show_contributor_names} onCheckedChange={(c) => set("show_contributor_names", c)} />
               <SwitchRow id="show_amounts" label="Show contribution amounts" description="When off, the public page shows messages without amounts." checked={v.show_contribution_amounts} onCheckedChange={(c) => set("show_contribution_amounts", c)} />
             </div>
@@ -355,17 +392,17 @@ export function CampaignWizard({ userId, initial, campaignId, isPublished }: {
         {step === 4 && type && (
           <div>
             <div className="flex items-center justify-between gap-3">
-              <h2 className="text-2xl font-extrabold">Preview</h2>
+              <h2 className="text-2xl">Preview</h2>
               <Badge tone="info">{visibilityLabels[v.visibility].label}</Badge>
             </div>
             <p className="mt-1 text-muted">This is roughly what contributors will see.</p>
-            <div className="mt-6 overflow-hidden rounded-2xl border border-line">
+            <div className="mt-6 overflow-hidden rounded-lg border border-line">
               <SmartImage src={v.cover_image_url} alt="" kind={type} className="aspect-[16/8] w-full" />
               <div className="p-5">
                 <Badge tone="info">{categoryLabel(type, v.event_category)}</Badge>
-                <h3 className="mt-2 text-2xl font-extrabold">{v.title}</h3>
+                <h3 className="mt-2 text-2xl">{v.title}</h3>
                 <p className="mt-3 line-clamp-4 text-sm whitespace-pre-line text-ink/80">{v.description}</p>
-                <div className="mt-5 rounded-2xl bg-cream/60 p-4">
+                <div className="mt-5 rounded-lg bg-cream/60 p-4">
                   <FundingSummary raised={0} target={computedTarget} currency="RWF" contributors={0} />
                 </div>
                 {v.items.length > 0 && (

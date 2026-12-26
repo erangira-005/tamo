@@ -8,7 +8,7 @@ export function Toaster() {
       position="top-center"
       toastOptions={{
         classNames: {
-          toast: "!rounded-2xl !border-line !bg-paper !text-ink !shadow-[var(--shadow-lift)] !font-sans",
+          toast: "!rounded-lg !border-line !bg-paper !text-ink !shadow-[var(--shadow-lift)] !font-sans",
           description: "!text-muted",
         },
       }}

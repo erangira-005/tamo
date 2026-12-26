@@ -6,7 +6,7 @@ export function FundingSummary({ raised, target, currency, contributors }: { rai
   const percent = fundingPercent(raised, target);
   return (
     <div>
-      <p className="figure text-3xl font-extrabold text-primary sm:text-[34px]">{formatMoney(raised, currency)}</p>
+      <p className="figure text-3xl text-primary sm:text-[34px]">{formatMoney(raised, currency)}</p>
       <p className="mt-1 text-sm text-muted">
         raised of <span className="figure font-semibold text-ink">{formatMoney(target, currency)}</span> goal
       </p>

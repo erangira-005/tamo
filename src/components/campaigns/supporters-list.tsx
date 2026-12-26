@@ -5,10 +5,10 @@ import { formatMoney } from "@/lib/utils/money";
 import { formatDate } from "@/lib/utils";
 
 /** Names/amounts were already filtered by the database per privacy settings. */
-export function SupportersList({ supporters, currency }: { supporters: PublicSupporter[]; currency: string }) {
+export function SupportersList({ supporters, currency, hideMessages }: { supporters: PublicSupporter[]; currency: string; hideMessages?: boolean }) {
   if (supporters.length === 0) {
     return (
-      <div className="rounded-2xl bg-sage/60 p-6 text-center text-sm text-muted">
+      <div className="rounded-lg bg-blush p-6 text-center text-sm text-muted">
         <Heart className="mx-auto mb-2 size-5 text-primary" aria-hidden />
         Be the first to show your support.
       </div>
@@ -25,7 +25,7 @@ export function SupportersList({ supporters, currency }: { supporters: PublicSup
               {s.amount !== null && <p className="figure text-sm font-bold text-primary">{formatMoney(s.amount, currency)}</p>}
             </div>
             <p className="text-xs text-muted">{s.item_title ? `towards ${s.item_title} · ` : ""}{formatDate(s.confirmed_at)}</p>
-            {s.message && <p className="mt-1.5 rounded-xl bg-sage/50 px-3 py-2 text-sm leading-relaxed">“{s.message}”</p>}
+            {s.message && !hideMessages && <p className="mt-1.5 rounded-md bg-sage/50 px-3 py-2 text-sm leading-relaxed">“{s.message}”</p>}
           </div>
         </li>
       ))}

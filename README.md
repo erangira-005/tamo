@@ -1,10 +1,22 @@
-# Tamo
+# Impano
 
-**Big moments, made possible together.**
+**Gifts they'll actually love, from everyone who loves them.** *(Impano is Kinyarwanda for "gift".)*
 
-Tamo lets people in Rwanda organise collective contributions for weddings, birthdays, wishlists and personal goals. An organizer creates a campaign page, splits the target into budget categories or wishlist items, and shares one link on WhatsApp. Contributors open the link, choose what to support and pay, without creating an account. Every confirmed payment is recorded automatically.
+Impano lets people in Rwanda make one list for a wedding, birthday, new home or personal goal, and share it on WhatsApp. Guests open the link, choose a gift or a part of the budget, and give without creating an account. Every confirmed contribution is recorded, and the organizer gets a tidy list of who to thank.
 
-> ⚠️ **Payments are in DEMO MODE.** A mock provider simulates mobile money and card payments. No real money is collected or moved. See [docs/PAYMENT_INTEGRATION.md](docs/PAYMENT_INTEGRATION.md) for what's needed before going live.
+Built by Emmanuel (product & engineering) and Elvis (design: the Young Serif / wine-and-blush look and the 3D product and scene images in `public/images/impano`). This app started as "Tamo"; the repository name is unchanged.
+
+## Payment modes
+
+Set with `NEXT_PUBLIC_PAYMENTS_MODE`:
+
+| Mode | What happens | Use it for |
+| --- | --- | --- |
+| `demo` | A mock provider simulates payments. Example lists are shown. No real money. | Development and demos |
+| `direct` | **Beta.** Guests send MoMo/Airtel Money straight to the organizer's own number, then the organizer confirms each payment in the dashboard. Impano never touches the money. Example lists are hidden and can't receive money. | The beta launch |
+| `live` | A licensed payment partner collects payments. **Not built yet.** | Phase 2 |
+
+See [docs/PAYMENT_INTEGRATION.md](docs/PAYMENT_INTEGRATION.md).
 
 ## Tech stack
 
@@ -77,7 +89,7 @@ Your `tamo` project already has everything applied. For a **new** project:
 | `npm run build` | Production build |
 | `npm run check` | All of the above except e2e |
 
-## Try the main journey
+## Try the main journey (demo mode)
 
 1. Open **Explore** and pick a demo campaign. These are fictional people and are labelled "Demo".
 2. Click **Contribute now**, go through checkout, and choose **Success**, **Pending** or **Failure** on the review step.
@@ -96,8 +108,8 @@ Your `tamo` project already has everything applied. For a **new** project:
 
 ## Known limitations
 
-- **Payments are simulated.** No real provider is integrated (see PAYMENT_INTEGRATION.md).
-- **No real photos yet.** The demo campaigns use on-brand illustrations, because stock photo hosts were unavailable while building. Organizers can upload real cover photos.
+- **No payment partner yet.** The beta uses direct payments; in-app payments are phase 2 (see PAYMENT_INTEGRATION.md).
+- **Organizer pages still say "campaign"** in places where guest pages say "list".
 - **Kinyarwanda and French** aren't available yet. The preference is saved in the profile, but the interface is English only.
 - **Email notifications** aren't sent. Notifications appear in the dashboard only.
 - **Rate limiting** is per server instance (in memory). Move it to a shared store before launch.

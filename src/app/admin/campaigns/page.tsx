@@ -22,7 +22,7 @@ export default async function AdminCampaignsPage() {
   const ownerById = new Map((owners ?? []).map((o) => [o.id, o]));
   return (
     <>
-      <h1 className="text-3xl font-extrabold text-primary-dark">Campaigns</h1>
+      <h1 className="text-3xl text-primary-dark">Campaigns</h1>
       <p className="mt-1 mb-6 text-muted">Suspend suspicious campaigns and manage verification. Every action is audit-logged and the organizer is notified.</p>
       <Card>
         <Table>

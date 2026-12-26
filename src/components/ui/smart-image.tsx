@@ -31,7 +31,7 @@ export function SmartImage({ src, alt, className, kind = "generic", eager }: {
           </defs>
           <rect width="200" height="120" fill="url(#fb-pattern)" />
         </svg>
-        <div className="relative grid size-14 place-items-center rounded-2xl bg-paper/10 text-gold ring-1 ring-gold/40">
+        <div className="relative grid size-14 place-items-center rounded-lg bg-paper/10 text-gold ring-1 ring-gold/40">
           <Icon className="size-7" aria-hidden />
         </div>
       </div>

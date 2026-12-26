@@ -31,8 +31,8 @@ export default async function ExplorePage({ searchParams }: { searchParams: Prom
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6">
-      <h1 className="text-4xl font-extrabold text-primary-dark">Explore campaigns</h1>
-      <p className="mt-2 text-muted">Public campaigns from organizers on Tamo. Unlisted and private campaigns never appear here.</p>
+      <h1 className="text-4xl text-primary-dark">Explore campaigns</h1>
+      <p className="mt-2 text-muted">Public campaigns from organizers on Impano. Unlisted and private campaigns never appear here.</p>
 
       <div className="mt-8 flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
         <nav className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 md:mx-0 md:px-0" aria-label="Campaign type">
