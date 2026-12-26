@@ -6,6 +6,7 @@ import { getDashboardOverview } from "@/lib/data/dashboard";
 import { formatMoney } from "@/lib/utils/money";
 import { formatDateTime } from "@/lib/utils";
 import { PageHeader } from "@/components/dashboard/page-header";
+import { ConfirmPayments } from "@/components/dashboard/confirm-payments";
 import { StatCard } from "@/components/dashboard/stat-card";
 import { DashboardCampaignCard } from "@/components/dashboard/dashboard-campaign-card";
 import { PaymentStatusBadge } from "@/components/campaigns/status-badge";
@@ -20,7 +21,7 @@ export const metadata: Metadata = { title: "Dashboard" };
 export default async function DashboardOverviewPage({ searchParams }: { searchParams: Promise<{ welcome?: string; error?: string; password?: string }> }) {
   const params = await searchParams;
   const user = await requireUser();
-  const { campaigns, summary, activeCampaigns, recent } = await getDashboardOverview(user.id);
+  const { campaigns, summary, activeCampaigns, recent, all: recentAll } = await getDashboardOverview(user.id);
   const firstName = user.profile.full_name?.split(" ")[0] ?? "there";
   const currency = campaigns[0]?.currency ?? "RWF";
 
@@ -34,6 +35,7 @@ export default async function DashboardOverviewPage({ searchParams }: { searchPa
       {params.error === "admin_only" && <p className="mb-6 rounded-xl bg-warning/10 px-4 py-3 text-sm text-warning">That area is for administrators only.</p>}
       {params.password === "updated" && <p className="mb-6 rounded-xl bg-success/10 px-4 py-3 text-sm text-success">Your password has been updated.</p>}
 
+      <ConfirmPayments rows={recentAll} />
       {campaigns.length === 0 ? (
         <EmptyState icon={Sparkles} title="Create your first campaign"
           description="Set up a wedding budget, a birthday wishlist or a personal goal, then share the link with your people."

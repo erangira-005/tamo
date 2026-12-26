@@ -16,6 +16,7 @@ import { saveCampaign } from "@/app/dashboard/campaigns/actions";
 import { campaignTypes, categoryLabel, eventCategories, visibilityLabels } from "@/lib/campaign-labels";
 import { campaignBasicsSchema, campaignFormSchema, campaignSettingsSchema, computeCampaignTarget, fieldErrors } from "@/lib/validations/campaign";
 import { cn } from "@/lib/utils";
+import { isDirectPayments } from "@/config/site";
 import { formatMoney, parseAmount } from "@/lib/utils/money";
 import type { CampaignType, Visibility } from "@/types";
 
@@ -45,6 +46,9 @@ export interface WizardValues {
   show_contribution_amounts: boolean;
   thank_you_message: string;
   deadline: string;
+  payout_method: "mtn_momo" | "airtel_money";
+  payout_number: string;
+  payout_name: string;
 }
 
 const STEPS = ["Type", "Details", "Goals", "Settings", "Preview"] as const;
@@ -78,6 +82,7 @@ export function CampaignWizard({ userId, initial, campaignId, isPublished }: {
     initial ?? {
       campaign_type: null, title: "", description: "", event_category: "", cover_image_url: null, event_date: "", location: "",
       target: "", items: [], visibility: "public", show_contributor_names: true, show_contribution_amounts: true, thank_you_message: "", deadline: "",
+      payout_method: "mtn_momo", payout_number: "", payout_name: "",
     },
   );
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -108,6 +113,9 @@ export function CampaignWizard({ userId, initial, campaignId, isPublished }: {
       // datetime-local has no timezone; convert in the browser so the
       // deadline means the contributor's local time, not the server's.
       deadline: v.deadline ? new Date(v.deadline).toISOString() : "",
+      payout_method: v.payout_number ? v.payout_method : undefined,
+      payout_number: v.payout_number,
+      payout_name: v.payout_name,
       publish,
     };
   }
@@ -137,6 +145,10 @@ export function CampaignWizard({ userId, initial, campaignId, isPublished }: {
     if (current === 3) {
       const r = campaignSettingsSchema.safeParse(toPayload(false));
       if (!r.success) errs = fieldErrors(r.error);
+      if (isDirectPayments && v.visibility !== "private") {
+        if (!v.payout_number.trim()) errs.payout_number = "Guests need a number to send contributions to";
+        if (v.payout_name.trim().length < 2) errs.payout_name = "Enter the name registered on this number";
+      }
     }
     setErrors(errs);
     return Object.keys(errs).length === 0;
@@ -325,6 +337,31 @@ export function CampaignWizard({ userId, initial, campaignId, isPublished }: {
         {step === 3 && (
           <div>
             <h2 className="text-2xl font-extrabold">Privacy &amp; settings</h2>
+            {isDirectPayments && (
+              <fieldset className="mt-6 rounded-2xl border border-gold/40 bg-gold/10 p-4 sm:p-5">
+                <legend className="px-1 text-sm font-bold">Where should guests send money?</legend>
+                <p className="mb-4 text-sm text-muted">
+                  Guests send mobile money straight to you, then you confirm each payment in your dashboard. Impano never holds the money.
+                  This number is shown to people who open your contribution page.
+                </p>
+                <div className="grid gap-4 sm:grid-cols-[160px_1fr]">
+                  <Field label="Service" htmlFor="payout_method">
+                    <NativeSelect id="payout_method" value={v.payout_method} onChange={(e) => set("payout_method", e.target.value as "mtn_momo")}>
+                      <option value="mtn_momo">MTN MoMo</option>
+                      <option value="airtel_money">Airtel Money</option>
+                    </NativeSelect>
+                  </Field>
+                  <Field label="Mobile money number" htmlFor="payout_number" error={err("payout_number")}>
+                    <Input id="payout_number" type="tel" inputMode="tel" placeholder="078 123 4567" value={v.payout_number}
+                      onChange={(e) => set("payout_number", e.target.value)} aria-invalid={Boolean(err("payout_number"))} />
+                  </Field>
+                  <Field label="Name on this number" htmlFor="payout_name" error={err("payout_name")} className="sm:col-span-2"
+                    hint="Exactly as it appears when someone sends money to it, so guests know they've got the right person.">
+                    <Input id="payout_name" value={v.payout_name} maxLength={80} onChange={(e) => set("payout_name", e.target.value)} aria-invalid={Boolean(err("payout_name"))} />
+                  </Field>
+                </div>
+              </fieldset>
+            )}
             <fieldset className="mt-6">
               <legend className="mb-2 text-sm font-semibold">Who can see this campaign?</legend>
               <div className="grid gap-2 sm:grid-cols-3">

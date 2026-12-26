@@ -10,7 +10,9 @@ import { Button } from "@/components/ui/button";
  * Polls the SERVER for the payment status (the server asks the provider).
  * Stops after a few minutes and offers a manual check instead.
  */
-export function PendingStatus({ reference, campaignSlug, campaignTitle, isDemo }: { reference: string; campaignSlug: string; campaignTitle: string; isDemo: boolean }) {
+export function PendingStatus({ reference, campaignSlug, campaignTitle, isDemo, isDirect = false }: {
+  reference: string; campaignSlug: string; campaignTitle: string; isDemo: boolean; isDirect?: boolean;
+}) {
   const router = useRouter();
   const [checking, setChecking] = useState(false);
   const [attempts, setAttempts] = useState(0);
@@ -37,11 +39,13 @@ export function PendingStatus({ reference, campaignSlug, campaignTitle, isDemo }
     }
   }, [reference, router]);
 
+  // Direct payments wait for a person to check their phone, so poll gently.
+  const maxAttempts = isDirect ? 60 : 40; // ~30 min / ~5 min
   useEffect(() => {
-    if (attempts >= 40) return; // ~5 minutes
-    const id = setTimeout(check, attempts === 0 ? 1500 : 7000);
+    if (attempts >= maxAttempts) return;
+    const id = setTimeout(check, attempts === 0 ? 1500 : isDirect ? 30000 : 7000);
     return () => clearTimeout(id);
-  }, [attempts, check]);
+  }, [attempts, check, isDirect, maxAttempts]);
 
   return (
     <div className="mx-auto max-w-md px-4 py-14 text-center">
@@ -49,9 +53,13 @@ export function PendingStatus({ reference, campaignSlug, campaignTitle, isDemo }
         <Smartphone className="size-7" />
         <Loader2 className="absolute size-16 animate-spin opacity-40" strokeWidth={1} />
       </div>
-      <h1 className="mt-5 text-2xl font-extrabold text-primary-dark">Waiting for confirmation</h1>
+      <h1 className="mt-5 text-2xl font-extrabold text-primary-dark">{isDirect ? "Thank you! Waiting for the organizer" : "Waiting for confirmation"}</h1>
       <p className="mt-2 text-muted">
-        Your contribution to <strong className="text-ink">{campaignTitle}</strong> is being processed. If you received a prompt on your phone, approve it to finish.
+        {isDirect ? (
+          <>We&apos;ve told the organizer of <strong className="text-ink">{campaignTitle}</strong> that you sent your contribution. It will show on the page as soon as they confirm they received it.</>
+        ) : (
+          <>Your contribution to <strong className="text-ink">{campaignTitle}</strong> is being processed. If you received a prompt on your phone, approve it to finish.</>
+        )}
       </p>
       {isDemo && (
         <p className="mt-4 rounded-xl border border-gold/40 bg-gold/10 px-4 py-3 text-sm text-gold-dark">
@@ -59,12 +67,16 @@ export function PendingStatus({ reference, campaignSlug, campaignTitle, isDemo }
         </p>
       )}
       <p className="mt-4 font-mono text-xs text-muted">Reference: {reference}</p>
-      <p className="mt-2 text-xs text-muted" aria-live="polite">{note ?? (attempts >= 40 ? "Still pending. You can check again, or come back to this page later." : "This page updates automatically.")}</p>
+      <p className="mt-2 text-xs text-muted" aria-live="polite">{note ?? (attempts >= maxAttempts ? "Still pending. You can check again, or come back to this page later." : "This page updates automatically.")}</p>
       <div className="mt-8 flex flex-col gap-3">
         <Button size="lg" variant="secondary" onClick={() => { setAttempts(0); void check(); }} loading={checking}><RefreshCw /> Check status now</Button>
         <Button asChild size="lg" variant="ghost"><Link href={`/campaign/${campaignSlug}`}>Return to campaign</Link></Button>
       </div>
-      <p className="mt-6 text-xs text-muted">Pending payments are not added to the campaign total until confirmed. Don&apos;t pay twice — if you&apos;re unsure, check again later with this page.</p>
+      <p className="mt-6 text-xs text-muted">
+        {isDirect
+          ? "Keep this page's link: it turns into your receipt once the organizer confirms. If they can't find your payment, they may contact you."
+          : "Pending payments are not added to the campaign total until confirmed. Don't pay twice — if you're unsure, check again later with this page."}
+      </p>
     </div>
   );
 }

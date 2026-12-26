@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { LogOut, Plus } from "lucide-react";
+import { LogOut, Plus, Settings } from "lucide-react";
 import { requireUser } from "@/lib/auth";
 import { getUnreadNotificationCount } from "@/lib/data/dashboard";
 import { DemoBanner } from "@/components/layout/demo-banner";
@@ -41,6 +41,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
             <div className="flex items-center gap-1">
               {isAdmin && <Button asChild size="sm" variant="ghost"><Link href="/admin">Admin</Link></Button>}
               <Button asChild size="sm"><Link href="/dashboard/campaigns/new"><Plus /> New</Link></Button>
+              <Link href="/dashboard/settings" className="grid size-9 place-items-center rounded-full text-muted hover:bg-sage" aria-label="Settings"><Settings className="size-4" /></Link>
               <form action="/auth/signout" method="post">
                 <button className="grid size-9 place-items-center rounded-full text-muted hover:bg-sage" aria-label="Sign out"><LogOut className="size-4" /></button>
               </form>

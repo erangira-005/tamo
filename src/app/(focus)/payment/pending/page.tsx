@@ -20,5 +20,8 @@ export default async function PaymentPendingPage({ searchParams }: { searchParam
   }
   if (status.status === "successful") redirect(`/payment/success?ref=${ref}`);
   if (status.status === "failed") redirect(`/payment/failed?ref=${ref}`);
-  return <PendingStatus reference={status.reference} campaignSlug={status.campaign_slug} campaignTitle={status.campaign_title} isDemo={status.is_demo} />;
+  return (
+    <PendingStatus reference={status.reference} campaignSlug={status.campaign_slug} campaignTitle={status.campaign_title}
+      isDemo={status.is_demo} isDirect={status.provider_name === "direct"} />
+  );
 }

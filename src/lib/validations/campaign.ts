@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { normalizeRwandaPhone } from "./checkout";
 
 /**
  * Validation rules for campaigns. The SAME schema runs in the browser (for
@@ -64,7 +65,27 @@ export const campaignSettingsSchema = z.object({
     .optional()
     .transform((v) => v || null)
     .refine((v) => !v || Date.parse(v) > Date.now(), "The deadline must be in the future"),
+  // Direct (beta) payments: where guests send money. Shown to guests at checkout.
+  payout_method: z.enum(["mtn_momo", "airtel_money"]).optional().nullable(),
+  payout_number: z
+    .string()
+    .trim()
+    .optional()
+    .transform((v) => (v ? normalizeRwandaPhone(v) : null))
+    .refine((v) => !v || /^\+2507[2389]\d{7}$/.test(v), "Enter a Rwandan mobile number, e.g. 078 123 4567"),
+  payout_name: z
+    .string()
+    .trim()
+    .max(80)
+    .optional()
+    .transform((v) => v || null)
+    .refine((v) => !v || v.length >= 2, "Enter the name registered on this number"),
 });
+
+/** Payout details are complete when all three are filled in. */
+export function hasPayoutDetails(d: { payout_method?: string | null; payout_number?: string | null; payout_name?: string | null }) {
+  return Boolean(d.payout_method && d.payout_number && d.payout_name);
+}
 
 /** Everything the wizard submits. */
 export const campaignFormSchema = campaignBasicsSchema

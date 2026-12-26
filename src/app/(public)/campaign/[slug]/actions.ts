@@ -4,6 +4,7 @@ import { headers } from "next/headers";
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
 import { clientIp, rateLimit } from "@/lib/rate-limit";
+import { trackCampaignEvent } from "@/lib/data/public";
 
 const reportSchema = z.object({
   slug: z.string().regex(/^[a-z0-9-]{3,80}$/),
@@ -30,4 +31,12 @@ export async function reportCampaign(input: z.input<typeof reportSchema>): Promi
   });
   if (error) return { ok: false, message: "Could not send the report. Please try again." };
   return { ok: true, message: "Thank you. Our team will review this campaign." };
+}
+
+/** Count a share (WhatsApp, copy link, share sheet). Limited per visitor to stop inflation. */
+export async function recordShare(slug: string) {
+  if (!/^[a-z0-9-]{3,80}$/.test(slug)) return;
+  const ip = clientIp(await headers());
+  if (!rateLimit(`share:${ip}:${slug}`, 5, 60 * 60 * 1000).ok) return;
+  await trackCampaignEvent(slug, "share");
 }

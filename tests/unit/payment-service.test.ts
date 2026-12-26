@@ -114,3 +114,25 @@ describe("webhooks", () => {
     expect(second).toMatchObject({ ok: true, outcome: "duplicate" });
   });
 });
+
+describe("direct (beta) payments", () => {
+  it("uses the direct provider for mobile money and refuses cards", async () => {
+    const { getProviderForMethod } = await import("@/lib/payments/registry");
+    const previous = process.env.NEXT_PUBLIC_PAYMENTS_MODE;
+    process.env.NEXT_PUBLIC_PAYMENTS_MODE = "direct";
+    try {
+      expect(getProviderForMethod("mtn_momo")?.name).toBe("direct");
+      expect(getProviderForMethod("airtel_money")?.name).toBe("direct");
+      expect(getProviderForMethod("card")).toBeNull();
+    } finally {
+      process.env.NEXT_PUBLIC_PAYMENTS_MODE = previous;
+    }
+  });
+
+  it("stays pending after checkout: only the organizer can confirm", async () => {
+    const { directProvider } = await import("@/lib/payments/providers/direct");
+    const r = await startCheckout({ ...base, idempotency_key: "key-direct-000000001" }, { store, provider: directProvider });
+    expect(r).toMatchObject({ status: "pending", isDemo: false });
+    expect(await refreshPaymentStatus(r.reference, { store, getProvider: () => directProvider })).toBe("pending");
+  });
+});

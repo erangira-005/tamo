@@ -24,6 +24,11 @@ function resolveSiteUrl(): string {
   return "http://localhost:3000";
 }
 
+export type PaymentsMode = "demo" | "direct" | "live";
+function parsePaymentsMode(value: string | undefined): PaymentsMode {
+  return value === "live" || value === "direct" ? value : "demo";
+}
+
 export const site = {
   url: resolveSiteUrl(),
   defaultCurrency: "RWF",
@@ -31,11 +36,14 @@ export const site = {
   timeZone: "Africa/Kigali",
   defaultLocale: "en",
   /**
-   * "demo" = only the mock provider exists; no real money can move.
-   * Do not change this until a real provider is integrated and approved
-   * (see docs/PAYMENT_INTEGRATION.md).
+   * How contributions are paid (NEXT_PUBLIC_PAYMENTS_MODE):
+   *  - "demo"   simulated payments only; no real money moves. Demo campaigns are shown.
+   *  - "direct" BETA: guests send mobile money straight to the organizer's own
+   *             number, and the organizer confirms receipt. Impano never holds money.
+   *  - "live"   a licensed payment provider collects payments (not built yet,
+   *             see docs/PAYMENT_INTEGRATION.md).
    */
-  paymentsMode: (process.env.NEXT_PUBLIC_PAYMENTS_MODE === "live" ? "live" : "demo") as "demo" | "live",
+  paymentsMode: parsePaymentsMode(process.env.NEXT_PUBLIC_PAYMENTS_MODE),
   contribution: {
     min: 100,
     max: 50_000_000, // must match start_contribution() in the database
@@ -44,3 +52,4 @@ export const site = {
 } as const;
 
 export const isDemoPayments = site.paymentsMode === "demo";
+export const isDirectPayments = site.paymentsMode === "direct";

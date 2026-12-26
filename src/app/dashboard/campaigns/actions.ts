@@ -4,7 +4,8 @@ import { revalidatePath } from "next/cache";
 import { requireUser } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { uniqueSlug } from "@/lib/utils";
-import { campaignFormSchema, computeCampaignTarget, fieldErrors, type CampaignFormInput } from "@/lib/validations/campaign";
+import { isDirectPayments } from "@/config/site";
+import { campaignFormSchema, computeCampaignTarget, fieldErrors, hasPayoutDetails, type CampaignFormInput } from "@/lib/validations/campaign";
 import type { CampaignStatus } from "@/types";
 
 /**
@@ -43,7 +44,19 @@ export async function saveCampaign(input: CampaignFormInput, campaignId?: string
     show_contribution_amounts: data.show_contribution_amounts,
     thank_you_message: data.thank_you_message,
     deadline: data.deadline ? new Date(data.deadline).toISOString() : null,
+    payout_method: data.payout_method ?? null,
+    payout_number: data.payout_number,
+    payout_name: data.payout_name,
   };
+
+  // Beta (direct) payments: a campaign that accepts contributions needs to say where guests send money.
+  if (isDirectPayments && data.publish && data.visibility !== "private" && !hasPayoutDetails(fields)) {
+    return {
+      ok: false,
+      error: "Add the mobile money number guests should send contributions to.",
+      fieldErrors: { payout_number: "Needed before you publish" },
+    };
+  }
 
   let id = campaignId;
   let slug: string;
@@ -114,8 +127,16 @@ const allowedTransitions: Record<string, CampaignStatus[]> = {
 export async function setCampaignStatus(campaignId: string, status: CampaignStatus): Promise<{ ok: boolean; error?: string }> {
   const user = await requireUser();
   const supabase = await createClient();
-  const { data: campaign } = await supabase.from("campaigns").select("status, slug").eq("id", campaignId).eq("owner_id", user.id).maybeSingle();
+  const { data: campaign } = await supabase
+    .from("campaigns")
+    .select("status, slug, visibility, payout_method, payout_number, payout_name")
+    .eq("id", campaignId)
+    .eq("owner_id", user.id)
+    .maybeSingle();
   if (!campaign) return { ok: false, error: "Campaign not found." };
+  if (isDirectPayments && status === "active" && !hasPayoutDetails(campaign) && campaign.visibility !== "private") {
+    return { ok: false, error: "Add where guests should send money (Edit → Settings) before publishing." };
+  }
   if (!allowedTransitions[campaign.status]?.includes(status)) {
     return { ok: false, error: `A ${campaign.status} campaign can't be changed to ${status}.` };
   }

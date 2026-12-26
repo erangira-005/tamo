@@ -20,10 +20,12 @@ import type { PaymentMethod } from "@/types";
 
 type SortKey = "date" | "amount";
 
-export function ContributionsTable({ rows, campaigns, initialCampaign }: { rows: ContributionRow[]; campaigns: { id: string; title: string }[]; initialCampaign: string }) {
+export function ContributionsTable({ rows, campaigns, initialCampaign, initialStatus }: {
+  rows: ContributionRow[]; campaigns: { id: string; title: string }[]; initialCampaign: string; initialStatus?: string;
+}) {
   const [query, setQuery] = useState("");
   const [campaign, setCampaign] = useState(campaigns.some((c) => c.id === initialCampaign) ? initialCampaign : "all");
-  const [status, setStatus] = useState("all");
+  const [status, setStatus] = useState(initialStatus && initialStatus in paymentStatusLabels ? initialStatus : "all");
   const [sort, setSort] = useState<{ key: SortKey; dir: "asc" | "desc" }>({ key: "date", dir: "desc" });
   const [selected, setSelected] = useState<ContributionRow | null>(null);
 
@@ -127,6 +129,7 @@ export function ContributionsTable({ rows, campaigns, initialCampaign }: { rows:
                 ["Shown publicly as", selected.is_anonymous ? "Anonymous" : selected.contributor_name],
                 ["Campaign", selected.campaign_title],
                 ["Towards", selected.item_title ?? "Overall campaign"],
+                ...(selected.is_direct ? [["Paid", "Directly to you"], ["Sent from", selected.sender_phone?.replace(/^\+250/, "0") ?? "—"]] : []),
                 ["Payment method", selected.payment_method ? paymentMethodLabels[selected.payment_method as PaymentMethod]?.label ?? selected.payment_method : "—"],
                 ["Reference", selected.reference ?? "—"],
                 ["Started", formatDateTime(selected.created_at)],
@@ -137,7 +140,7 @@ export function ContributionsTable({ rows, campaigns, initialCampaign }: { rows:
               ))}
             </dl>
             {selected.message && <p className="mt-5 rounded-xl bg-sage/60 px-4 py-3 text-sm">“{selected.message}”</p>}
-            <p className="mt-5 text-xs text-muted">Payment records can&apos;t be edited or deleted. Contributors&apos; contact details are kept private.</p>
+            <p className="mt-5 text-xs text-muted">Payment records can&apos;t be edited or deleted. Contact details are only shown for payments sent directly to you, to match them.</p>
           </DialogContent>
         )}
       </Dialog>

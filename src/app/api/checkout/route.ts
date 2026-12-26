@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { checkoutSchema } from "@/lib/validations/checkout";
+import { getCampaignPayout } from "@/lib/data/public";
 import { getProviderForMethod } from "@/lib/payments/registry";
 import { CheckoutError, startCheckout } from "@/lib/payments/service";
 import { supabasePaymentStore } from "@/lib/payments/supabase-store";
@@ -30,11 +31,13 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: parsed.error.issues[0]?.message ?? "Invalid details" }, { status: 400 });
   }
 
+  const provider = getProviderForMethod(parsed.data.payment_method);
+  if (provider?.name === "direct" && !(await getCampaignPayout(parsed.data.slug))) {
+    return NextResponse.json({ error: "The organizer hasn't added where to send contributions yet." }, { status: 400 });
+  }
+
   try {
-    const result = await startCheckout(parsed.data, {
-      store: supabasePaymentStore,
-      provider: getProviderForMethod(parsed.data.payment_method),
-    });
+    const result = await startCheckout(parsed.data, { store: supabasePaymentStore, provider });
     return NextResponse.json(result);
   } catch (error) {
     if (error instanceof CheckoutError) {

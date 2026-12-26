@@ -30,11 +30,25 @@ type DemoOutcome = "successful" | "failed" | "pending";
 
 const methodIcons: Record<PaymentMethod, typeof Smartphone> = { mtn_momo: Smartphone, airtel_money: Smartphone, card: CreditCard };
 
-export function CheckoutFlow({ campaign, initialItemId, initialAmount, demoMode }: {
+export interface CampaignPayout {
+  method: "mtn_momo" | "airtel_money";
+  number: string; // +2507XXXXXXXX
+  name: string;
+}
+
+/** +250781234567 -> 078 123 4567 */
+function displayPhone(e164: string) {
+  const local = e164.replace(/^\+250/, "0");
+  return `${local.slice(0, 3)} ${local.slice(3, 6)} ${local.slice(6)}`;
+}
+
+export function CheckoutFlow({ campaign, initialItemId, initialAmount, demoMode, payout = null }: {
   campaign: CheckoutCampaign;
   initialItemId: string | null;
   initialAmount: number | null;
   demoMode: boolean;
+  /** Direct mode: the organizer's own number that guests send money to. */
+  payout?: CampaignPayout | null;
 }) {
   const router = useRouter();
   const selectableItems = campaign.items.filter((i) => !i.funded);
@@ -52,6 +66,10 @@ export function CheckoutFlow({ campaign, initialItemId, initialAmount, demoMode 
   const [anonymous, setAnonymous] = useState(false);
   const [method, setMethod] = useState<PaymentMethod>("mtn_momo");
   const [demoOutcome, setDemoOutcome] = useState<DemoOutcome>("successful");
+  const direct = Boolean(payout);
+  const [sentConfirmed, setSentConfirmed] = useState(false);
+  const [copied, setCopied] = useState(false);
+  const availableMethods = (Object.keys(paymentMethodLabels) as PaymentMethod[]).filter((m) => !direct || m !== "card");
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [submitting, setSubmitting] = useState(false);
   const [serverError, setServerError] = useState<string>();
@@ -116,6 +134,10 @@ export function CheckoutFlow({ campaign, initialItemId, initialAmount, demoMode 
   async function submit() {
     setServerError(undefined);
     if (!validateStep("review")) return;
+    if (direct && !sentConfirmed) {
+      setServerError(`Please send the money first, then tick the box to confirm you sent it.`);
+      return;
+    }
     const payload = {
       slug: campaign.slug,
       campaign_item_id: itemId,
@@ -127,7 +149,7 @@ export function CheckoutFlow({ campaign, initialItemId, initialAmount, demoMode 
       is_anonymous: anonymous,
       payment_method: method,
       idempotency_key: idempotencyKeyFor([amount, itemId, method, phone, name, anonymous, demoOutcome].join("|")),
-      demo_outcome: demoMode ? demoOutcome : undefined,
+      demo_outcome: demoMode && !direct ? demoOutcome : undefined,
     };
     const parsed = checkoutSchema.safeParse(payload);
     if (!parsed.success) {
@@ -247,28 +269,28 @@ export function CheckoutFlow({ campaign, initialItemId, initialAmount, demoMode 
           <div>
             <h2 className="text-xl font-bold">How would you like to pay?</h2>
             <div className="mt-5 space-y-2.5" role="radiogroup" aria-label="Payment method">
-              {(Object.keys(paymentMethodLabels) as PaymentMethod[]).map((m) => {
+              {availableMethods.map((m) => {
                 const Icon = methodIcons[m];
                 return (
                   <DestinationOption key={m} selected={method === m} onSelect={() => setMethod(m)} title={paymentMethodLabels[m].label}
-                    subtitle={m === "card" ? "Through an approved card processor" : "Approve the prompt on your phone"} icon={<Icon className="size-5 text-primary" />} />
+                    subtitle={m === "card" ? "Through an approved card processor" : direct ? "You'll send it yourself from your phone" : "Approve the prompt on your phone"} icon={<Icon className="size-5 text-primary" />} />
                 );
               })}
             </div>
             {paymentMethodLabels[method].needsPhone && (
-              <Field label={`${paymentMethodLabels[method].short} number`} htmlFor="phone" error={errors.phone} className="mt-5" hint="The number that will receive the payment prompt.">
+              <Field label={`${paymentMethodLabels[method].short} number`} htmlFor="phone" error={errors.phone} className="mt-5" hint={direct ? `The number you'll send from. ${payout?.name ?? "The organizer"} will see it, to match your payment.` : "The number that will receive the payment prompt."}>
                 <Input id="phone" type="tel" inputMode="tel" autoComplete="tel" placeholder="078 123 4567" value={phone} onChange={(e) => setPhone(e.target.value)} aria-invalid={Boolean(errors.phone)} />
               </Field>
             )}
             {method === "card" && (
-              <p className="mt-4 rounded-xl bg-sage/60 px-4 py-3 text-sm text-muted">Card details are entered on the payment provider&apos;s secure page. Tamo never sees or stores card numbers.</p>
+              <p className="mt-4 rounded-xl bg-sage/60 px-4 py-3 text-sm text-muted">Card details are entered on the payment provider&apos;s secure page. Impano never sees or stores card numbers.</p>
             )}
           </div>
         )}
 
         {step === "review" && (
           <div>
-            <h2 className="text-xl font-bold">Review your contribution</h2>
+            <h2 className="text-xl font-bold">{direct ? "Send your contribution" : "Review your contribution"}</h2>
             <dl className="mt-5 divide-y divide-line rounded-2xl border border-line">
               {summary.map((row) => (
                 <div key={row.label} className="flex justify-between gap-4 px-4 py-3 text-sm">
@@ -282,7 +304,36 @@ export function CheckoutFlow({ campaign, initialItemId, initialAmount, demoMode 
               <span className="figure text-2xl font-extrabold text-primary">{amount ? money(amount) : "—"}</span>
             </div>
 
-            {demoMode && (
+            {direct && payout && (
+              <div className="mt-6 rounded-2xl border-2 border-primary/30 bg-primary/[0.04] p-5">
+                <p className="text-sm font-semibold">
+                  Send <span className="figure text-primary">{amount ? money(amount) : ""}</span> with {paymentMethodLabels[payout.method].short} to:
+                </p>
+                <div className="mt-3 flex flex-wrap items-center justify-between gap-3 rounded-xl bg-paper px-4 py-3">
+                  <div>
+                    <p className="figure text-2xl font-bold tracking-wide">{displayPhone(payout.number)}</p>
+                    <p className="text-sm text-muted">{payout.name}</p>
+                  </div>
+                  <Button type="button" size="sm" variant="secondary" onClick={async () => {
+                    try { await navigator.clipboard.writeText(payout.number.replace(/^\+250/, "0")); setCopied(true); setTimeout(() => setCopied(false), 2000); } catch { /* long-press to copy */ }
+                  }}>{copied ? "Copied" : "Copy number"}</Button>
+                </div>
+                <ol className="mt-4 list-decimal space-y-1 pl-5 text-sm text-ink/85">
+                  <li>Open your mobile money and send <strong>{amount ? money(amount) : ""}</strong> to the number above.</li>
+                  <li>Check the name shown before you confirm: it should be <strong>{payout.name}</strong>.</li>
+                  <li>Come back here and tick the box below.</li>
+                </ol>
+                <label className="mt-4 flex cursor-pointer items-start gap-3 rounded-xl bg-paper px-4 py-3 text-sm font-semibold">
+                  <input type="checkbox" checked={sentConfirmed} onChange={(e) => setSentConfirmed(e.target.checked)} className="mt-0.5 size-5 accent-[var(--brand-primary)]" />
+                  I&apos;ve sent {amount ? money(amount) : "the money"} to {payout.name}
+                </label>
+                <p className="mt-3 text-xs leading-relaxed text-muted">
+                  The money goes straight to {payout.name}; Impano never holds it. Your contribution shows on the page once they confirm they received it.
+                </p>
+              </div>
+            )}
+
+            {demoMode && !direct && (
               <fieldset className="mt-6 rounded-2xl border-2 border-dashed border-gold/60 bg-gold/10 p-4">
                 <legend className="flex items-center gap-1.5 px-1 text-xs font-bold tracking-wider text-gold-dark uppercase">
                   <FlaskConical className="size-3.5" /> Demo mode — choose a simulated result
@@ -306,7 +357,7 @@ export function CheckoutFlow({ campaign, initialItemId, initialAmount, demoMode 
 
             {serverError && <p role="alert" className="mt-4 rounded-xl bg-danger/10 px-4 py-3 text-sm text-danger">{serverError}</p>}
             <p className="mt-4 text-xs leading-relaxed text-muted">
-              By continuing you agree to the <Link href="/terms" className="underline">Terms</Link>. Your contribution is only counted once the payment is confirmed.
+              By continuing you agree to the <Link href="/terms" className="underline">Terms</Link>. {direct ? "Only send money to people you know and trust." : "Your contribution is only counted once the payment is confirmed."}
             </p>
           </div>
         )}
@@ -321,7 +372,7 @@ export function CheckoutFlow({ campaign, initialItemId, initialAmount, demoMode 
           <Button size="lg" className="flex-1" onClick={next}>Continue <ArrowRight /></Button>
         ) : (
           <Button size="lg" className="flex-1" onClick={submit} loading={submitting}>
-            {submitting ? "Processing…" : `${demoMode ? "Simulate payment" : "Pay"} ${amount ? money(amount) : ""}`}
+            {submitting ? "Processing…" : direct ? "I've sent it" : `${demoMode ? "Simulate payment" : "Pay"} ${amount ? money(amount) : ""}`}
           </Button>
         )}
       </div>
