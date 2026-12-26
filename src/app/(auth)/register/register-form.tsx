@@ -13,8 +13,8 @@ export function RegisterForm() {
   if (state.success) {
     return (
       <div className="text-center">
-        <div className="mx-auto grid size-14 place-items-center rounded-2xl bg-sage text-primary"><MailCheck className="size-6" /></div>
-        <h1 className="mt-5 text-2xl font-extrabold">Check your email</h1>
+        <div className="mx-auto grid size-14 place-items-center rounded-lg bg-sage text-primary"><MailCheck className="size-6" /></div>
+        <h1 className="mt-5 text-2xl">Check your email</h1>
         <p className="mt-2 text-muted">{state.success}</p>
         <Button asChild variant="secondary" className="mt-6"><Link href="/login">Back to sign in</Link></Button>
       </div>
@@ -23,7 +23,7 @@ export function RegisterForm() {
   const fe = state.fieldErrors ?? {};
   return (
     <>
-      <h1 className="text-3xl font-extrabold text-primary-dark">Create your account</h1>
+      <h1 className="text-3xl text-primary-dark">Create your account</h1>
       <p className="mt-2 text-muted">Start your first campaign in minutes. It&apos;s free.</p>
       <form action={action} className="mt-8 space-y-4" noValidate>
         {state.error && <FormAlert tone="error">{state.error}</FormAlert>}

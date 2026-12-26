@@ -39,7 +39,7 @@ export function ConfirmPayments({ rows }: { rows: ContributionRow[] }) {
       <p className="mt-1 text-sm text-muted">Check your mobile money messages. Only confirm what actually arrived; it can&apos;t be undone.</p>
       <ul className="mt-4 space-y-3">
         {pending.map((row) => (
-          <li key={row.id} className="flex flex-col gap-3 rounded-2xl bg-paper p-4 sm:flex-row sm:items-center">
+          <li key={row.id} className="flex flex-col gap-3 rounded-lg bg-paper p-4 sm:flex-row sm:items-center">
             <div className="min-w-0 flex-1">
               <p className="font-semibold">
                 {row.contributor_name} <span className="figure text-primary">{formatMoney(row.amount, row.currency)}</span>

@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { checkoutSchema } from "@/lib/validations/checkout";
-import { getCampaignPayout } from "@/lib/data/public";
+import { getCampaignPayout, getPublicCampaign } from "@/lib/data/public";
 import { getProviderForMethod } from "@/lib/payments/registry";
 import { CheckoutError, startCheckout } from "@/lib/payments/service";
 import { supabasePaymentStore } from "@/lib/payments/supabase-store";
@@ -32,6 +32,13 @@ export async function POST(request: Request) {
   }
 
   const provider = getProviderForMethod(parsed.data.payment_method);
+  // Example (seeded) lists must never receive real money.
+  if (!provider?.isDemo) {
+    const campaign = await getPublicCampaign(parsed.data.slug);
+    if (campaign?.is_demo) {
+      return NextResponse.json({ error: "This is an example list, so it can't receive contributions." }, { status: 400 });
+    }
+  }
   if (provider?.name === "direct" && !(await getCampaignPayout(parsed.data.slug))) {
     return NextResponse.json({ error: "The organizer hasn't added where to send contributions yet." }, { status: 400 });
   }

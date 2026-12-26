@@ -174,23 +174,23 @@ export function CheckoutFlow({ campaign, initialItemId, initialAmount, demoMode,
     }
   }
 
-  const destinationLabel = selectedItem ? selectedItem.title : campaign.campaign_type === "personal_goal" ? "The goal" : "Overall campaign";
+  const destinationLabel = selectedItem ? selectedItem.title : campaign.campaign_type === "personal_goal" ? "The goal" : "The whole list";
   const summary = useMemo(
     () => [
       { label: "Amount", value: amount ? money(amount) : "—" },
       { label: "Towards", value: destinationLabel },
       { label: "Name shown", value: anonymous ? "Anonymous" : name || "—" },
-      { label: "Payment", value: paymentMethodLabels[method].label + (paymentMethodLabels[method].needsPhone && phone ? ` · ${phone}` : "") },
+      { label: direct ? "Sending from" : "Payment", value: paymentMethodLabels[method].label + (paymentMethodLabels[method].needsPhone && phone ? ` · ${phone}` : "") },
     ],
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [amount, destinationLabel, anonymous, name, method, phone],
+    [amount, destinationLabel, anonymous, name, method, phone, direct],
   );
 
   return (
     <div className="mt-5">
       {/* Campaign header */}
       <div className="flex items-center gap-3">
-        <SmartImage src={campaign.cover_image_url} alt="" kind={campaign.campaign_type} className="size-14 shrink-0 rounded-xl" />
+        <SmartImage src={campaign.cover_image_url} alt="" kind={campaign.campaign_type} className="size-14 shrink-0 rounded-md" />
         <div className="min-w-0">
           <p className="text-xs text-muted">You&apos;re contributing to</p>
           <h1 className="truncate text-lg font-bold">{campaign.title}</h1>
@@ -214,7 +214,7 @@ export function CheckoutFlow({ campaign, initialItemId, initialAmount, demoMode,
             <div className="mt-5 grid grid-cols-2 gap-2.5">
               {site.contribution.suggestedAmounts.map((a) => (
                 <button key={a} type="button" onClick={() => setAmountText(String(a))}
-                  className={cn("figure h-14 rounded-2xl border text-base font-bold transition-colors",
+                  className={cn("figure h-14 rounded-lg border text-base font-bold transition-colors",
                     amount === a ? "border-primary bg-primary text-paper" : "border-line bg-cream/50 hover:border-primary/50")}>
                   {money(a)}
                 </button>
@@ -237,7 +237,7 @@ export function CheckoutFlow({ campaign, initialItemId, initialAmount, demoMode,
           <div>
             <h2 className="text-xl font-bold">What would you like to support?</h2>
             <div className="mt-5 space-y-2.5" role="radiogroup" aria-label="Contribution destination">
-              <DestinationOption selected={itemId === null} onSelect={() => setItemId(null)} title="Overall campaign" subtitle="The organizer decides where it's needed most" />
+              <DestinationOption selected={itemId === null} onSelect={() => setItemId(null)} title="The whole list" subtitle="The organizer decides where it's needed most" />
               {selectableItems.map((item) => (
                 <DestinationOption key={item.id} selected={itemId === item.id} onSelect={() => setItemId(item.id)} title={item.title}
                   subtitle={item.item_type === "wishlist_item" ? `${money(item.remaining)} still needed` : "Budget category"} />
@@ -259,7 +259,7 @@ export function CheckoutFlow({ campaign, initialItemId, initialAmount, demoMode,
             <Field label="Message for the organizer" htmlFor="message" optional hint={`${message.length}/500`}>
               <Textarea id="message" value={message} onChange={(e) => setMessage(e.target.value)} maxLength={500} placeholder="Congratulations! Wishing you…" />
             </Field>
-            <div className="rounded-2xl bg-cream/60 px-4">
+            <div className="rounded-lg bg-cream/60 px-4">
               <SwitchRow id="anonymous" label="Contribute anonymously" description="Your name won't appear on the public page. The organizer can still see it." checked={anonymous} onCheckedChange={setAnonymous} />
             </div>
           </div>
@@ -283,7 +283,7 @@ export function CheckoutFlow({ campaign, initialItemId, initialAmount, demoMode,
               </Field>
             )}
             {method === "card" && (
-              <p className="mt-4 rounded-xl bg-sage/60 px-4 py-3 text-sm text-muted">Card details are entered on the payment provider&apos;s secure page. Impano never sees or stores card numbers.</p>
+              <p className="mt-4 rounded-md bg-sage/60 px-4 py-3 text-sm text-muted">Card details are entered on the payment provider&apos;s secure page. Impano never sees or stores card numbers.</p>
             )}
           </div>
         )}
@@ -291,7 +291,7 @@ export function CheckoutFlow({ campaign, initialItemId, initialAmount, demoMode,
         {step === "review" && (
           <div>
             <h2 className="text-xl font-bold">{direct ? "Send your contribution" : "Review your contribution"}</h2>
-            <dl className="mt-5 divide-y divide-line rounded-2xl border border-line">
+            <dl className="mt-5 divide-y divide-line rounded-lg border border-line">
               {summary.map((row) => (
                 <div key={row.label} className="flex justify-between gap-4 px-4 py-3 text-sm">
                   <dt className="text-muted">{row.label}</dt>
@@ -301,15 +301,15 @@ export function CheckoutFlow({ campaign, initialItemId, initialAmount, demoMode,
             </dl>
             <div className="mt-4 flex items-baseline justify-between px-1">
               <span className="font-semibold">Total</span>
-              <span className="figure text-2xl font-extrabold text-primary">{amount ? money(amount) : "—"}</span>
+              <span className="figure text-2xl text-primary">{amount ? money(amount) : "—"}</span>
             </div>
 
             {direct && payout && (
-              <div className="mt-6 rounded-2xl border-2 border-primary/30 bg-primary/[0.04] p-5">
+              <div className="mt-6 rounded-lg border-2 border-primary/30 bg-primary/[0.04] p-5">
                 <p className="text-sm font-semibold">
                   Send <span className="figure text-primary">{amount ? money(amount) : ""}</span> with {paymentMethodLabels[payout.method].short} to:
                 </p>
-                <div className="mt-3 flex flex-wrap items-center justify-between gap-3 rounded-xl bg-paper px-4 py-3">
+                <div className="mt-3 flex flex-wrap items-center justify-between gap-3 rounded-md bg-paper px-4 py-3">
                   <div>
                     <p className="figure text-2xl font-bold tracking-wide">{displayPhone(payout.number)}</p>
                     <p className="text-sm text-muted">{payout.name}</p>
@@ -323,7 +323,7 @@ export function CheckoutFlow({ campaign, initialItemId, initialAmount, demoMode,
                   <li>Check the name shown before you confirm: it should be <strong>{payout.name}</strong>.</li>
                   <li>Come back here and tick the box below.</li>
                 </ol>
-                <label className="mt-4 flex cursor-pointer items-start gap-3 rounded-xl bg-paper px-4 py-3 text-sm font-semibold">
+                <label className="mt-4 flex cursor-pointer items-start gap-3 rounded-md bg-paper px-4 py-3 text-sm font-semibold">
                   <input type="checkbox" checked={sentConfirmed} onChange={(e) => setSentConfirmed(e.target.checked)} className="mt-0.5 size-5 accent-[var(--brand-primary)]" />
                   I&apos;ve sent {amount ? money(amount) : "the money"} to {payout.name}
                 </label>
@@ -334,7 +334,7 @@ export function CheckoutFlow({ campaign, initialItemId, initialAmount, demoMode,
             )}
 
             {demoMode && !direct && (
-              <fieldset className="mt-6 rounded-2xl border-2 border-dashed border-gold/60 bg-gold/10 p-4">
+              <fieldset className="mt-6 rounded-lg border-2 border-dashed border-gold/60 bg-gold/10 p-4">
                 <legend className="flex items-center gap-1.5 px-1 text-xs font-bold tracking-wider text-gold-dark uppercase">
                   <FlaskConical className="size-3.5" /> Demo mode — choose a simulated result
                 </legend>
@@ -346,7 +346,7 @@ export function CheckoutFlow({ campaign, initialItemId, initialAmount, demoMode,
                     { v: "failed", label: "Failure", Icon: XCircle },
                   ] as const).map(({ v, label, Icon }) => (
                     <button key={v} type="button" role="radio" aria-checked={demoOutcome === v} onClick={() => setDemoOutcome(v)}
-                      className={cn("flex flex-col items-center gap-1 rounded-xl border px-2 py-3 text-xs font-semibold transition-colors",
+                      className={cn("flex flex-col items-center gap-1 rounded-md border px-2 py-3 text-xs font-semibold transition-colors",
                         demoOutcome === v ? "border-primary bg-paper text-primary" : "border-transparent bg-paper/50 text-muted")}>
                       <Icon className="size-5" /> {label}
                     </button>
@@ -355,7 +355,7 @@ export function CheckoutFlow({ campaign, initialItemId, initialAmount, demoMode,
               </fieldset>
             )}
 
-            {serverError && <p role="alert" className="mt-4 rounded-xl bg-danger/10 px-4 py-3 text-sm text-danger">{serverError}</p>}
+            {serverError && <p role="alert" className="mt-4 rounded-md bg-danger/10 px-4 py-3 text-sm text-danger">{serverError}</p>}
             <p className="mt-4 text-xs leading-relaxed text-muted">
               By continuing you agree to the <Link href="/terms" className="underline">Terms</Link>. {direct ? "Only send money to people you know and trust." : "Your contribution is only counted once the payment is confirmed."}
             </p>
@@ -383,7 +383,7 @@ export function CheckoutFlow({ campaign, initialItemId, initialAmount, demoMode,
 function DestinationOption({ selected, onSelect, title, subtitle, icon }: { selected: boolean; onSelect: () => void; title: string; subtitle: string; icon?: React.ReactNode }) {
   return (
     <button type="button" role="radio" aria-checked={selected} onClick={onSelect}
-      className={cn("flex w-full items-center gap-3 rounded-2xl border p-4 text-left transition-colors",
+      className={cn("flex w-full items-center gap-3 rounded-lg border p-4 text-left transition-colors",
         selected ? "border-primary bg-primary/[0.04] ring-1 ring-primary" : "border-line hover:border-primary/40")}>
       {icon}
       <span className="min-w-0 flex-1">

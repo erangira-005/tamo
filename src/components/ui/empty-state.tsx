@@ -6,7 +6,7 @@ export function EmptyState({ icon: Icon, title, description, action, className }
 }) {
   return (
     <div className={cn("flex flex-col items-center rounded-[var(--radius-card)] border border-dashed border-line bg-paper/60 px-6 py-12 text-center", className)}>
-      <div className="mb-4 grid size-14 place-items-center rounded-2xl bg-sage text-primary">
+      <div className="mb-4 grid size-14 place-items-center rounded-lg bg-sage text-primary">
         <Icon className="size-6" aria-hidden />
       </div>
       <h3 className="text-lg font-bold">{title}</h3>

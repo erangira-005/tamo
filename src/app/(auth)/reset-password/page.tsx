@@ -11,7 +11,7 @@ export default function ResetPasswordPage() {
   const [state, action, pending] = useActionState<AuthState, FormData>(updatePassword, {});
   return (
     <>
-      <h1 className="text-3xl font-extrabold text-primary-dark">Choose a new password</h1>
+      <h1 className="text-3xl text-primary-dark">Choose a new password</h1>
       <form action={action} className="mt-8 space-y-4" noValidate>
         {state.error && <FormAlert tone="error">{state.error}</FormAlert>}
         <Field label="New password" htmlFor="password" error={state.fieldErrors?.password} hint="At least 8 characters, with a letter and a number.">

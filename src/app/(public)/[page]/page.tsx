@@ -16,8 +16,8 @@ const pages: Record<string, Page> = {
     intro: `${brand.name} helps people in Rwanda organize collective contributions for weddings, birthdays, gifts and personal goals — replacing WhatsApp lists and manual records with one shareable page.`,
     sections: [
       { heading: "Why we built it", body: "When someone plans a wedding or a big celebration, friends and family want to help. Today that usually means a WhatsApp group, a phone number for mobile money, and someone writing down who paid. It works, but it is easy to lose track and hard to say thank you properly." },
-      { heading: "What Tamo does", body: "Organizers create a campaign page with a target, a budget breakdown or a wishlist. Contributors open the link, choose what to support and pay. Every confirmed contribution is recorded automatically." },
-      { heading: "Where we are", body: "Tamo is an early-stage product. Payments are currently in demo mode while we complete provider onboarding and regulatory checks." },
+      { heading: "What Impano does", body: "Organizers create a campaign page with a target, a budget breakdown or a wishlist. Guests open the link, choose what to give and send it. Every confirmed contribution is recorded automatically." },
+      { heading: "Where we are", body: "Impano is an early-stage product. During the beta, guests send money directly to organizers while we complete partnerships with licensed payment providers." },
     ],
   },
   contact: {
@@ -34,19 +34,21 @@ const pages: Record<string, Page> = {
     intro: "Answers to the most common questions.",
     sections: [
       { heading: "Do contributors need an account?", body: "No. Anyone with the link can open a campaign and contribute from their phone browser." },
-      { heading: "When does my contribution show on the campaign?", body: "Only after the payment is confirmed. Pending or failed payments are never counted in the total." },
+      { heading: "When does my gift show on the list?", body: "Only after it's confirmed. During the beta, that's when the organizer confirms the money arrived. Pending or failed payments are never counted in the total." },
       { heading: "Can I contribute anonymously?", body: "Yes. Turn on “Contribute anonymously” at checkout. The organizer can still see your name for their records, but the public page shows “Anonymous”." },
-      { heading: "How do organizers receive the money?", body: <>In the current demo, no real money moves. In the future, payments will be collected by a licensed payment provider and settled directly to the organizer — {brand.name} will not hold funds. See <Link href="/payments" className="text-primary underline">Payment information</Link>.</> },
+      { heading: "How do organizers receive the money?", body: <>During the beta, guests send mobile money straight to the organizer&apos;s own number, and the organizer confirms each gift. {brand.name} never holds the money. See <Link href="/payments" className="text-primary underline">Payment information</Link>.</> },
       { heading: "Is every campaign verified?", body: "No. Some campaigns may carry a “Verified” badge after review, but you should only contribute to people you know and trust." },
     ],
   },
   payments: {
     title: "Payment information",
-    intro: "How payments work on Tamo today, and what will change.",
+    intro: "How payments work on Impano today, and what will change.",
     sections: [
-      { heading: "Demo mode (now)", body: "All payments are simulated by a demo provider. No mobile money prompt is sent, no card is charged and no money is moved. Demo receipts are clearly labelled." },
+      { heading: "Beta: you pay the organizer directly", body: "During the beta, you send mobile money straight to the organizer's own MTN MoMo or Airtel Money number, shown on the checkout page. Then you tell us you've sent it, and the organizer confirms when it arrives. Your gift appears on the list only after that." },
+      { heading: "Impano never holds your money", body: "Because the money goes straight from your phone to theirs, Impano never receives, holds or moves it. Check the name shown by your mobile money before you confirm a transfer, and only give to people you know and trust." },
+      { heading: "If something goes wrong", body: "If you sent money to the wrong number, contact your mobile money provider straight away. If an organizer doesn't confirm your gift, contact them directly, or report the list and we'll look into it." },
       { heading: "Planned payment methods", body: "MTN Mobile Money, Airtel Money and Visa/Mastercard through an approved, licensed provider." },
-      { heading: "Who holds the money?", body: `${brand.name} is designed so that a licensed provider collects payments and settles them directly to the organizer. ${brand.name} does not pool or hold customer funds.` },
+      { heading: "Later: paying on Impano", body: `We plan to let you pay inside ${brand.name} through a licensed payment partner, who would pass the money on to the organizer. ${brand.name} will still not pool or hold customer funds.` },
       { heading: "Before live payments", body: "We will only enable real payments after the provider agreement, organizer onboarding, direct settlement and all applicable National Bank of Rwanda requirements have been confirmed." },
     ],
   },
@@ -64,7 +66,7 @@ const pages: Record<string, Page> = {
     title: "Terms of service",
     intro: "DRAFT — placeholder text. Final terms (including refunds and disputes) must be prepared with legal advice before launch.",
     sections: [
-      { heading: "Using Tamo", body: "Organizers are responsible for the accuracy of their campaigns and for using contributions as described." },
+      { heading: "Using Impano", body: "Organizers are responsible for the accuracy of their campaigns and for using contributions as described." },
       { heading: "Prohibited campaigns", body: "Fraudulent, misleading, illegal or hateful campaigns are not allowed and may be suspended." },
       { heading: "Payments", body: "While in demo mode, no real payments are processed. Live payment terms, fees, refunds and dispute procedures will be published before launch." },
     ],
@@ -87,7 +89,7 @@ export default async function InfoPage({ params }: { params: Promise<{ page: str
   if (!content) notFound();
   return (
     <article className="mx-auto max-w-3xl px-4 py-14 sm:px-6">
-      <h1 className="text-4xl font-extrabold text-primary-dark">{content.title}</h1>
+      <h1 className="text-4xl text-primary-dark">{content.title}</h1>
       <p className="mt-4 text-lg leading-relaxed text-muted">{content.intro}</p>
       <div className="mt-10 space-y-8">
         {content.sections.map((s) => (

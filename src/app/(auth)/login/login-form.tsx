@@ -11,7 +11,7 @@ export function LoginForm({ next, linkError }: { next: string; linkError: boolea
   const [state, action, pending] = useActionState<AuthState, FormData>(login, {});
   return (
     <>
-      <h1 className="text-3xl font-extrabold text-primary-dark">Welcome back</h1>
+      <h1 className="text-3xl text-primary-dark">Welcome back</h1>
       <p className="mt-2 text-muted">Sign in to manage your campaigns.</p>
       <form action={action} className="mt-8 space-y-4" noValidate>
         <input type="hidden" name="next" value={next} />
@@ -26,7 +26,7 @@ export function LoginForm({ next, linkError }: { next: string; linkError: boolea
         <div className="text-right"><Link href="/forgot-password" className="text-sm font-semibold text-primary hover:underline">Forgot password?</Link></div>
         <Button type="submit" size="lg" className="w-full" loading={pending}>Sign in</Button>
       </form>
-      <p className="mt-6 text-center text-sm text-muted">New to Tamo? <Link href={`/register${next !== "/dashboard" ? `?next=${encodeURIComponent(next)}` : ""}`} className="font-semibold text-primary hover:underline">Create an account</Link></p>
+      <p className="mt-6 text-center text-sm text-muted">New to Impano? <Link href={`/register${next !== "/dashboard" ? `?next=${encodeURIComponent(next)}` : ""}`} className="font-semibold text-primary hover:underline">Create an account</Link></p>
     </>
   );
 }

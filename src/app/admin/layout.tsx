@@ -14,7 +14,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
       <DemoBanner />
       <header className="border-b border-line bg-primary-dark text-paper">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-4 sm:px-6">
-          <p className="flex items-center gap-2 font-bold"><ShieldCheck className="size-5 text-gold" /> Tamo Admin</p>
+          <p className="flex items-center gap-2 font-bold"><ShieldCheck className="size-5 text-gold" /> Impano Admin</p>
           <Link href="/dashboard" className="inline-flex items-center gap-1.5 text-sm text-paper/80 hover:text-paper"><ArrowLeft className="size-4" /> Back to dashboard</Link>
         </div>
         <AdminNav />

@@ -32,6 +32,8 @@ function parsePaymentsMode(value: string | undefined): PaymentsMode {
 export const site = {
   url: resolveSiteUrl(),
   defaultCurrency: "RWF",
+  /** The example list the homepage's "See an example" button opens (from supabase/seed.sql). */
+  exampleListSlug: "keza-25th-birthday",
   /** Dates and times are shown in this time zone. */
   timeZone: "Africa/Kigali",
   defaultLocale: "en",

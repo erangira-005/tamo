@@ -1,6 +1,22 @@
 # Payment integration
 
-## 1. Current state: DEMO MODE
+## 0. Beta: DIRECT mode (`NEXT_PUBLIC_PAYMENTS_MODE=direct`)
+
+For the beta launch, Impano does not collect money at all:
+
+1. The organizer adds the mobile money number guests should send to (campaign **Settings** step: service, number, registered name). A list can't be published without it.
+2. At checkout the guest picks what to give, then sees "Send RWF X with MTN MoMo to 078… (Name)". They send it from their own phone, tick "I've sent it", and submit.
+3. That creates a **pending** contribution (provider `direct`, `is_demo = false`) and notifies the organizer.
+4. The organizer checks their mobile money messages and taps **Received** or **Not received** (dashboard and Contributions page). The database function `confirm_direct_contribution` only lets the list's owner do this, only once, and only for direct payments.
+5. Only confirmed payments count, appear on the list, and get a receipt.
+
+Things to know:
+- **Trust:** a guest's tick proves nothing; the organizer's confirmation does. An organizer could wrongly confirm or reject: that only affects their own list's totals, and is audit-logged.
+- **Privacy:** the guest is told the organizer will see the number they sent from, so it can be matched.
+- **Example lists** (seed data) can't receive money in this mode: the checkout page and the API both refuse.
+- **No licence needed for Impano** to run this, because Impano never holds or moves funds, but confirm this with your lawyer.
+
+## 1. DEMO MODE (`NEXT_PUBLIC_PAYMENTS_MODE=demo`)
 
 `NEXT_PUBLIC_PAYMENTS_MODE=demo`. The only active provider is the **mock provider** (`src/lib/payments/providers/mock.ts`):
 

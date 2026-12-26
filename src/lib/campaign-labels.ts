@@ -7,21 +7,21 @@ export const campaignTypes: Record<CampaignType, { label: string; plural: string
     plural: "Events",
     description: "Weddings, birthdays, graduations and ceremonies — split the budget so guests can fund what matters.",
     icon: CalendarHeart,
-    cover: "/images/categories/events.svg",
+    cover: "/images/impano/scenes/wedding.jpg",
   },
   wishlist: {
     label: "Wishlist",
     plural: "Wishlists",
     description: "List the gifts you'd love. Friends chip in together until each one is fully funded.",
     icon: Gift,
-    cover: "/images/categories/wishlists.svg",
+    cover: "/images/impano/scenes/home.jpg",
   },
   personal_goal: {
     label: "Personal goal",
     plural: "Personal goals",
     description: "Education, travel, a new business or a new home — rally support for what's next.",
     icon: GraduationCap,
-    cover: "/images/categories/goals.svg",
+    cover: "/images/impano/scenes/study.jpg",
   },
 };
 

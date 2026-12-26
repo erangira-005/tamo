@@ -47,7 +47,7 @@ export function ImageUpload({ value, onChange, userId, label, aspect = "aspect-[
 
   return (
     <div>
-      <div className={cn("group relative overflow-hidden rounded-2xl border border-dashed border-line bg-cream/60", aspect)}>
+      <div className={cn("group relative overflow-hidden rounded-lg border border-dashed border-line bg-cream/60", aspect)}>
         {value ? (
           <>
             <SmartImage src={value} alt={label} kind={kind} className="size-full" />

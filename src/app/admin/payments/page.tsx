@@ -14,7 +14,7 @@ export default async function AdminPaymentsPage() {
   const { data: txs } = await supabase.from("transactions").select("*").order("created_at", { ascending: false }).limit(200);
   return (
     <>
-      <h1 className="text-3xl font-extrabold text-primary-dark">Payment records</h1>
+      <h1 className="text-3xl text-primary-dark">Payment records</h1>
       <p className="mt-1 mb-6 text-muted">Latest 200 transactions. Records are immutable — corrections happen through refunds, never edits.</p>
       <Card>
         <Table>

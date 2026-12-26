@@ -9,7 +9,7 @@ export function StatCard({ label, value, hint, icon: Icon, highlight }: { label:
           <p className={`text-sm font-medium ${highlight ? "text-paper/75" : "text-muted"}`}>{label}</p>
           <Icon className={`size-5 ${highlight ? "text-gold" : "text-primary/60"}`} aria-hidden />
         </div>
-        <p className="figure mt-3 text-2xl font-extrabold sm:text-[26px]">{value}</p>
+        <p className="figure mt-3 text-2xl sm:text-[26px]">{value}</p>
         {hint && <p className={`mt-1 text-xs ${highlight ? "text-paper/70" : "text-muted"}`}>{hint}</p>}
       </div>
     </Card>

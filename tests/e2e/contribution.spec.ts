@@ -18,9 +18,9 @@ test("a successful demo contribution increases the total", async ({ page }) => {
   await page.goto(`/campaign/${slug}/checkout`);
   await page.getByRole("button", { name: "RWF 5,000" }).click();
   await page.getByRole("button", { name: "Continue" }).click();
-  await page.getByRole("radio", { name: /Overall campaign/ }).click();
+  await page.getByRole("radio", { name: /The whole list/ }).click();
   await page.getByRole("button", { name: "Continue" }).click();
-  await page.getByLabel("Your name").fill("E2E Tester");
+  await page.getByRole("textbox", { name: "Your name" }).fill("E2E Tester");
   await page.getByRole("button", { name: "Continue" }).click();
   await page.getByLabel(/MoMo number/).fill("0781234567");
   await page.getByRole("button", { name: "Continue" }).click();
@@ -37,7 +37,7 @@ test("a failed demo payment does not change the total", async ({ page }) => {
   await page.getByRole("button", { name: "RWF 10,000" }).click();
   await page.getByRole("button", { name: "Continue" }).click();
   await page.getByRole("button", { name: "Continue" }).click();
-  await page.getByLabel("Your name").fill("E2E Tester");
+  await page.getByRole("textbox", { name: "Your name" }).fill("E2E Tester");
   await page.getByRole("button", { name: "Continue" }).click();
   await page.getByLabel(/MoMo number/).fill("0781234567");
   await page.getByRole("button", { name: "Continue" }).click();

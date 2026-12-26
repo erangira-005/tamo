@@ -16,7 +16,7 @@ export default async function AdminUsersPage() {
   for (const c of campaigns ?? []) counts.set(c.owner_id, (counts.get(c.owner_id) ?? 0) + 1);
   return (
     <>
-      <h1 className="text-3xl font-extrabold text-primary-dark">Users</h1>
+      <h1 className="text-3xl text-primary-dark">Users</h1>
       <p className="mt-1 mb-6 text-muted">Admin roles are granted in the database only (see DATABASE.md) — never through the app.</p>
       <Card>
         <Table>

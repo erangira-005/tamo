@@ -4,17 +4,21 @@
  * Change the name, tagline or colors here and the whole app follows:
  * the colors are injected as CSS variables in src/app/layout.tsx and used
  * by Tailwind through the tokens in src/app/globals.css.
+ *
+ * Design system by Elvis (Impano): Young Serif headings, Hanken Grotesk
+ * body text, wine and blush colours, Imigongo zigzag progress bars.
  */
 export const brand = {
-  name: "Tamo",
-  tagline: "Big moments, made possible together.",
+  name: "Impano",
+  meaning: "Impano is Kinyarwanda for “gift”.",
+  tagline: "Gifts they’ll actually love, from everyone who loves them.",
   description:
-    "Create beautiful campaign pages for weddings, birthdays, wishlists and personal goals. Share one link and let everyone contribute.",
-  /** Shown in the footer and emails. */
-  supportEmail: "hello@tamo.rw",
+    "Make one list for your wedding, birthday, new home or next big step. Share one link, and friends and family give a gift or chip in together.",
+  /** Shown in the footer and on the contact page. Replace with your real address. */
+  supportEmail: "hello@impano.rw",
   logo: {
-    /** Text mark used by <Logo />. Replace with an image path when you have one. */
-    mark: "tamo",
+    /** The Agaseke mark lives in src/app/icon.svg and components/layout/logo.tsx. */
+    mark: "Impano",
   },
   social: {
     instagram: "https://instagram.com/",
@@ -22,19 +26,23 @@ export const brand = {
     whatsapp: "https://wa.me/",
   },
   colors: {
-    primary: "#23483B", // forest green
-    primaryDark: "#18382F",
-    cream: "#F8F5EF",
-    offWhite: "#FFFEFB",
-    gold: "#C5A56B",
-    goldDark: "#8A6D35", // darker gold for text on light backgrounds (contrast)
-    sage: "#E8EEE8",
-    text: "#222B27",
-    textMuted: "#5F6863", // darkened from #78817C for WCAG AA on cream
-    border: "#E9E7E0",
-    success: "#21865C",
-    warning: "#B7791F", // darkened from #D99A38 for readable text
-    error: "#C24848",
+    primary: "#6D2331", // wine
+    primaryDark: "#561823",
+    cream: "#FBF8F4", // paper (page background)
+    offWhite: "#FFFFFF", // cards
+    gold: "#DDA94B",
+    goldDark: "#7D5210", // readable gold for text
+    sage: "#DFE4D7",
+    blush: "#F4E2D8",
+    wall: "#E0BFB0", // warm wall colour behind scenes
+    leaf: "#24483A", // forest green
+    leafDark: "#193629",
+    text: "#241D1A",
+    textMuted: "#685A52",
+    border: "#E5DBD2",
+    success: "#24483A",
+    warning: "#7D5210",
+    error: "#A12C1C",
   },
 } as const;
 

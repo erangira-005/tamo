@@ -64,7 +64,7 @@ export default async function ManageCampaignPage({ params, searchParams }: { par
         {campaign.verification_status === "verified" && <Badge tone="success">Verified</Badge>}
       </div>
       {status === "suspended" && (
-        <p className="mb-6 rounded-xl bg-danger/10 px-4 py-3 text-sm text-danger">This campaign was suspended by the Tamo team and is hidden from the public. Contact {""}support to resolve it.</p>
+        <p className="mb-6 rounded-md bg-danger/10 px-4 py-3 text-sm text-danger">This campaign was suspended by the Impano team and is hidden from the public. Contact {""}support to resolve it.</p>
       )}
 
       <div className="grid gap-6 lg:grid-cols-[1fr_340px]">
@@ -113,7 +113,7 @@ export default async function ManageCampaignPage({ params, searchParams }: { par
                 <p className="text-sm text-muted">This campaign is private. Change visibility to Public or Unlisted to share it.</p>
               ) : (
                 <>
-                  <p className="rounded-xl bg-cream px-3 py-2.5 font-mono text-xs break-all">{url}</p>
+                  <p className="rounded-md bg-cream px-3 py-2.5 font-mono text-xs break-all">{url}</p>
                   <ShareButtons url={url} title={campaign.title} slug={campaign.slug} compact />
                   <p className="text-sm text-muted"><strong className="figure text-ink">{stats.views}</strong> visits · <strong className="figure text-ink">{stats.shares}</strong> shares by guests</p>
                 </>

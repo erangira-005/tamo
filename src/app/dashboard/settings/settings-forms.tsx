@@ -72,7 +72,7 @@ export function SettingsForms({ userId, email, profile }: { userId: string; emai
               </NativeSelect>
             </Field>
           </div>
-          <div className="divide-y divide-line rounded-2xl border border-line px-4">
+          <div className="divide-y divide-line rounded-lg border border-line px-4">
             <SwitchRow id="notify_contrib" label="Notify me about new contributions" description="In your dashboard notifications." checked={p.notify_on_contribution} onCheckedChange={(c) => setP({ ...p, notify_on_contribution: c })} />
             <SwitchRow id="notify_email" label="Email notifications" description="Coming soon — saved for when email delivery is enabled." checked={p.notify_by_email} onCheckedChange={(c) => setP({ ...p, notify_by_email: c })} />
           </div>
@@ -100,7 +100,7 @@ export function SettingsForms({ userId, email, profile }: { userId: string; emai
         <CardContent>
           <p className="text-sm text-muted">
             Payouts aren&apos;t available yet. When live payments launch, you&apos;ll connect a mobile money or bank account through our licensed payment
-            partner&apos;s verification process. Tamo will never ask for your PIN, and settlement details are never shown publicly.
+            partner&apos;s verification process. Impano will never ask for your PIN, and settlement details are never shown publicly.
           </p>
         </CardContent>
       </Card>

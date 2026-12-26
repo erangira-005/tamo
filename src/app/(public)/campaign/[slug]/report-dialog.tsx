@@ -34,9 +34,9 @@ export function ReportDialog({ slug }: { slug: string }) {
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-        <button className="inline-flex items-center gap-1.5 text-sm text-muted hover:text-danger"><Flag className="size-3.5" /> Report this campaign</button>
+        <button className="inline-flex items-center gap-1.5 text-sm text-muted hover:text-danger"><Flag className="size-3.5" /> Report this list</button>
       </DialogTrigger>
-      <DialogContent title="Report this campaign" description="Tell us what is wrong. Reports are reviewed by the Tamo team.">
+      <DialogContent title="Report this list" description="Tell us what is wrong. Our team reviews every report.">
         <form action={submit} className="space-y-4">
           <Field label="Reason" htmlFor="reason" error={error}>
             <NativeSelect id="reason" name="reason" required value={reason} onChange={(e) => setReason(e.target.value)}>

@@ -7,7 +7,7 @@ import { Dialog, DialogContent, DialogTrigger } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 
 const links = [
-  { href: "/explore", label: "Explore campaigns" },
+  { href: "/explore", label: "Find a list" },
   { href: "/#how-it-works", label: "How it works" },
   { href: "/help", label: "Help" },
 ];
@@ -33,7 +33,7 @@ export function MobileMenu({ signedIn }: { signedIn: boolean }) {
           </Link>
         </nav>
         <Button asChild size="lg" className="mt-6 w-full">
-          <Link href="/dashboard/campaigns/new" onClick={() => setOpen(false)}>Create a campaign</Link>
+          <Link href="/dashboard/campaigns/new" onClick={() => setOpen(false)}>Create your list</Link>
         </Button>
       </DialogContent>
     </Dialog>

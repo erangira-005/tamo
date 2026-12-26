@@ -121,7 +121,7 @@ export function ContributionsTable({ rows, campaigns, initialCampaign, initialSt
       <Dialog open={Boolean(selected)} onOpenChange={(o) => !o && setSelected(null)}>
         {selected && (
           <DialogContent title="Contribution details">
-            <p className="figure text-3xl font-extrabold text-primary">{formatMoney(selected.amount, selected.currency)}</p>
+            <p className="figure text-3xl text-primary">{formatMoney(selected.amount, selected.currency)}</p>
             <div className="mt-2 flex gap-1.5"><PaymentStatusBadge status={selected.status} />{selected.is_demo && <Badge tone="demo">Demo payment</Badge>}</div>
             <dl className="mt-5 space-y-2.5 text-sm">
               {[
@@ -139,7 +139,7 @@ export function ContributionsTable({ rows, campaigns, initialCampaign, initialSt
                 <div key={k} className="flex justify-between gap-4"><dt className="text-muted">{k}</dt><dd className="text-right font-semibold">{v}</dd></div>
               ))}
             </dl>
-            {selected.message && <p className="mt-5 rounded-xl bg-sage/60 px-4 py-3 text-sm">“{selected.message}”</p>}
+            {selected.message && <p className="mt-5 rounded-md bg-sage/60 px-4 py-3 text-sm">“{selected.message}”</p>}
             <p className="mt-5 text-xs text-muted">Payment records can&apos;t be edited or deleted. Contact details are only shown for payments sent directly to you, to match them.</p>
           </DialogContent>
         )}

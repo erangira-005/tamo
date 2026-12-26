@@ -28,12 +28,12 @@ export default async function DashboardOverviewPage({ searchParams }: { searchPa
   return (
     <>
       <PageHeader
-        title={params.welcome ? `Welcome to Tamo, ${firstName}!` : `Hello, ${firstName}`}
+        title={params.welcome ? `Welcome to Impano, ${firstName}!` : `Hello, ${firstName}`}
         description="Here's how your campaigns are doing."
         actions={<Button asChild><Link href="/dashboard/campaigns/new"><Plus /> New campaign</Link></Button>}
       />
-      {params.error === "admin_only" && <p className="mb-6 rounded-xl bg-warning/10 px-4 py-3 text-sm text-warning">That area is for administrators only.</p>}
-      {params.password === "updated" && <p className="mb-6 rounded-xl bg-success/10 px-4 py-3 text-sm text-success">Your password has been updated.</p>}
+      {params.error === "admin_only" && <p className="mb-6 rounded-md bg-warning/10 px-4 py-3 text-sm text-warning">That area is for administrators only.</p>}
+      {params.password === "updated" && <p className="mb-6 rounded-md bg-success/10 px-4 py-3 text-sm text-success">Your password has been updated.</p>}
 
       <ConfirmPayments rows={recentAll} />
       {campaigns.length === 0 ? (

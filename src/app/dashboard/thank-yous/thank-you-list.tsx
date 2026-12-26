@@ -71,7 +71,7 @@ export function ThankYouList({ rows }: { rows: ContributionRow[] }) {
       <section>
         <h2 className="mb-3 text-lg font-bold">To thank ({toThank.length})</h2>
         {toThank.length ? <Card><ul className="divide-y divide-line">{toThank.map((r) => row(r, false))}</ul></Card>
-          : <p className="rounded-2xl bg-sage/60 px-4 py-5 text-sm">Everyone has been thanked. 🎉</p>}
+          : <p className="rounded-lg bg-sage/60 px-4 py-5 text-sm">Everyone has been thanked. 🎉</p>}
       </section>
       {done.length > 0 && (
         <section>

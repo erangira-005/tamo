@@ -1,7 +1,7 @@
 @import "tailwindcss";
 
 /*
- * Design tokens.
+ * Design tokens (Impano design system).
  * The brand colours themselves are defined ONCE in src/config/brand.ts and
  * injected as --brand-* variables by src/app/layout.tsx. Tailwind classes
  * like bg-primary / text-muted / border-line read from them.
@@ -14,6 +14,10 @@
   --color-gold: var(--brand-gold);
   --color-gold-dark: var(--brand-gold-dark);
   --color-sage: var(--brand-sage);
+  --color-blush: var(--brand-blush);
+  --color-wall: var(--brand-wall);
+  --color-leaf: var(--brand-leaf);
+  --color-leaf-dark: var(--brand-leaf-dark);
   --color-ink: var(--brand-text);
   --color-muted: var(--brand-text-muted);
   --color-line: var(--brand-border);
@@ -21,12 +25,18 @@
   --color-warning: var(--brand-warning);
   --color-danger: var(--brand-error);
 
-  --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
-  --font-display: "Manrope Variable", "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Hanken Grotesk Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-serif: "Young Serif", "Iowan Old Style", Georgia, serif;
+  --font-display: var(--font-serif);
 
-  --radius-card: 1.25rem;
-  --shadow-soft: 0 1px 2px rgb(24 56 47 / 0.04), 0 8px 24px -12px rgb(24 56 47 / 0.12);
-  --shadow-lift: 0 2px 4px rgb(24 56 47 / 0.05), 0 20px 40px -20px rgb(24 56 47 / 0.25);
+  --radius-card: 8px;
+  --shadow-soft: 0 1px 2px rgb(36 29 26 / 0.04), 0 8px 24px -14px rgb(36 29 26 / 0.14);
+  --shadow-lift: 0 2px 4px rgb(36 29 26 / 0.05), 0 20px 40px -22px rgb(36 29 26 / 0.28);
+}
+
+:root {
+  /* Imigongo zigzag, laid over progress bars */
+  --zig: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='12'%3E%3Cpath d='M-2 9l5-6 5 6 5-6 5 6' fill='none' stroke='%23fff' stroke-opacity='.32' stroke-width='2'/%3E%3C/svg%3E");
 }
 
 html {
@@ -37,19 +47,31 @@ body {
   background: var(--brand-cream);
   color: var(--brand-text);
   font-family: var(--font-sans);
-  font-feature-settings: "cv11", "ss01";
+  font-size: 16.5px;
 }
 
-h1, h2, h3, h4 {
-  font-family: var(--font-display);
-  letter-spacing: -0.02em;
+/* Headlines are Young Serif, which only has one weight: never fake-bold it. */
+h1, h2, .serif {
+  font-family: var(--font-serif);
+  font-weight: 400 !important;
+  letter-spacing: -0.012em;
+  line-height: 1.1;
+  text-wrap: balance;
+}
+h3, h4 {
+  letter-spacing: -0.005em;
 }
 
-/* Financial figures line up neatly */
+/* Money and other figures line up neatly */
 .figure {
-  font-family: var(--font-display);
-  font-variant-numeric: tabular-nums;
-  letter-spacing: -0.02em;
+  font-variant-numeric: lining-nums tabular-nums;
+  letter-spacing: -0.01em;
+}
+
+/* Imigongo band used as a section divider */
+.imigongo-band {
+  height: 12px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='12'%3E%3Cpath d='M0 12L12 0l12 12z' fill='%236d2331'/%3E%3C/svg%3E") repeat-x center bottom;
 }
 
 :focus-visible {

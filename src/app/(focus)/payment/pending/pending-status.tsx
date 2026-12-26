@@ -53,7 +53,7 @@ export function PendingStatus({ reference, campaignSlug, campaignTitle, isDemo, 
         <Smartphone className="size-7" />
         <Loader2 className="absolute size-16 animate-spin opacity-40" strokeWidth={1} />
       </div>
-      <h1 className="mt-5 text-2xl font-extrabold text-primary-dark">{isDirect ? "Thank you! Waiting for the organizer" : "Waiting for confirmation"}</h1>
+      <h1 className="mt-5 text-2xl text-primary-dark">{isDirect ? "Thank you! Waiting for the organizer" : "Waiting for confirmation"}</h1>
       <p className="mt-2 text-muted">
         {isDirect ? (
           <>We&apos;ve told the organizer of <strong className="text-ink">{campaignTitle}</strong> that you sent your contribution. It will show on the page as soon as they confirm they received it.</>
@@ -62,7 +62,7 @@ export function PendingStatus({ reference, campaignSlug, campaignTitle, isDemo, 
         )}
       </p>
       {isDemo && (
-        <p className="mt-4 rounded-xl border border-gold/40 bg-gold/10 px-4 py-3 text-sm text-gold-dark">
+        <p className="mt-4 rounded-md border border-gold/40 bg-gold/10 px-4 py-3 text-sm text-gold-dark">
           Demo: this simulated payment will be confirmed automatically about 20 seconds after it started.
         </p>
       )}
@@ -70,7 +70,7 @@ export function PendingStatus({ reference, campaignSlug, campaignTitle, isDemo, 
       <p className="mt-2 text-xs text-muted" aria-live="polite">{note ?? (attempts >= maxAttempts ? "Still pending. You can check again, or come back to this page later." : "This page updates automatically.")}</p>
       <div className="mt-8 flex flex-col gap-3">
         <Button size="lg" variant="secondary" onClick={() => { setAttempts(0); void check(); }} loading={checking}><RefreshCw /> Check status now</Button>
-        <Button asChild size="lg" variant="ghost"><Link href={`/campaign/${campaignSlug}`}>Return to campaign</Link></Button>
+        <Button asChild size="lg" variant="ghost"><Link href={`/campaign/${campaignSlug}`}>Back to the list</Link></Button>
       </div>
       <p className="mt-6 text-xs text-muted">
         {isDirect

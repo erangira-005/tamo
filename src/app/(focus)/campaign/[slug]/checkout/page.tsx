@@ -18,12 +18,13 @@ export default async function CheckoutPage({ params, searchParams }: {
   const campaign = await getPublicCampaign(slug);
   if (!campaign) notFound();
   const payout = isDirectPayments ? await getCampaignPayout(slug) : null;
-  const canPay = campaign.accepts_contributions && (!isDirectPayments || payout !== null);
+  const exampleOnly = campaign.is_demo && !isDemoPayments;
+  const canPay = campaign.accepts_contributions && !exampleOnly && (!isDirectPayments || payout !== null);
 
   return (
     <div className="mx-auto max-w-2xl px-4 py-6 sm:py-10">
       <Link href={`/campaign/${slug}`} className="inline-flex items-center gap-1.5 text-sm font-medium text-muted hover:text-primary">
-        <ArrowLeft className="size-4" /> Back to campaign
+        <ArrowLeft className="size-4" /> Back to the list
       </Link>
       {canPay ? (
         <CheckoutFlow
@@ -49,11 +50,11 @@ export default async function CheckoutPage({ params, searchParams }: {
         />
       ) : (
         <div className="mt-10 rounded-[var(--radius-card)] border border-line bg-paper p-8 text-center">
-          <h1 className="text-xl font-bold">This campaign is not accepting contributions</h1>
+          <h1 className="text-xl font-bold">This list is not taking contributions</h1>
           <p className="mt-2 text-muted">
-            {campaign.accepts_contributions ? "The organizer hasn't added where to send contributions yet." : "It may be paused, finished or private."}
+            {exampleOnly ? "This is an example list, so it can't receive contributions." : campaign.accepts_contributions ? "The organizer hasn't added where to send contributions yet." : "It may be paused, finished or private."}
           </p>
-          <Button asChild className="mt-6"><Link href={`/campaign/${slug}`}>Return to campaign</Link></Button>
+          <Button asChild className="mt-6"><Link href={`/campaign/${slug}`}>Back to the list</Link></Button>
         </div>
       )}
     </div>

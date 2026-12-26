@@ -11,7 +11,7 @@ export default function ForgotPasswordPage() {
   const [state, action, pending] = useActionState<AuthState, FormData>(requestPasswordReset, {});
   return (
     <>
-      <h1 className="text-3xl font-extrabold text-primary-dark">Reset your password</h1>
+      <h1 className="text-3xl text-primary-dark">Reset your password</h1>
       <p className="mt-2 text-muted">Enter your email and we&apos;ll send you a link to choose a new password.</p>
       <form action={action} className="mt-8 space-y-4" noValidate>
         {state.error && <FormAlert tone="error">{state.error}</FormAlert>}

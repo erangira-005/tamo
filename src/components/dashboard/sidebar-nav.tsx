@@ -37,7 +37,7 @@ export function SidebarNav({ unread, isAdmin, variant = "side" }: { unread: numb
     <nav aria-label="Dashboard" className="space-y-1">
       {items.map(({ href, label, icon: Icon, exact }) => (
         <Link key={href} href={href} aria-current={active(href, exact) ? "page" : undefined}
-          className={cn("flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold transition-colors",
+          className={cn("flex items-center gap-3 rounded-md px-3 py-2.5 text-sm font-semibold transition-colors",
             active(href, exact) ? "bg-primary text-paper" : "text-ink/75 hover:bg-sage hover:text-ink")}>
           <Icon className="size-[18px]" />
           <span className="flex-1">{label}</span>
@@ -47,7 +47,7 @@ export function SidebarNav({ unread, isAdmin, variant = "side" }: { unread: numb
         </Link>
       ))}
       {isAdmin && (
-        <Link href="/admin" className="mt-4 flex items-center gap-3 rounded-xl border border-dashed border-line px-3 py-2.5 text-sm font-semibold text-ink/75 hover:bg-sage">
+        <Link href="/admin" className="mt-4 flex items-center gap-3 rounded-md border border-dashed border-line px-3 py-2.5 text-sm font-semibold text-ink/75 hover:bg-sage">
           <ShieldCheck className="size-[18px]" /> Admin
         </Link>
       )}
