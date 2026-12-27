@@ -28,23 +28,23 @@ export default async function HomePage() {
   return (
     <>
       {/* HERO */}
-      <section className="bg-wall">
-        <div className="mx-auto max-w-6xl px-4 pt-12 text-center sm:px-6 md:pt-16">
-          <h1 className="mx-auto max-w-3xl text-[44px] text-primary sm:text-6xl md:text-7xl">The gifts you&apos;d really love</h1>
-          <p className="mx-auto mt-5 max-w-xl text-lg leading-relaxed text-ink/80">
+      <section className="overflow-hidden bg-wall">
+        <div className="relative z-10 mx-auto max-w-6xl px-4 pt-8 text-center sm:px-6 md:pt-14">
+          <h1 className="mx-auto max-w-3xl text-[44px] leading-[0.98] text-balance text-primary sm:text-6xl md:text-7xl">The gifts you&apos;d really love</h1>
+          <p className="mx-auto mt-4 max-w-xl text-lg leading-relaxed text-ink/80">
             Make one list for your wedding, your baby, your new home or your next big step. Friends give a gift from it, or put money
             together for a fridge, a flight or your school fees.
           </p>
-          <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
+          <div className="mt-6 flex flex-col justify-center gap-3 sm:flex-row">
             <Button asChild size="lg"><Link href="/dashboard/campaigns/new">Create your list</Link></Button>
             <Button asChild size="lg" variant="secondary">
               <Link href={`/campaign/${site.exampleListSlug}`}>See an example</Link>
             </Button>
           </div>
         </div>
-        <div className="mx-auto mt-10 max-w-6xl px-4 sm:px-6">
-          <img src={scene("hero")} alt="" className="block aspect-[4/3] w-full rounded-t-lg object-cover sm:aspect-[16/7]" />
-        </div>
+        {/* Pulled up under the buttons and faded in at the top, so there's no empty strip of wall. */}
+        <img src={scene("hero")} alt=""
+          className="-mt-6 block aspect-[1/0.86] w-full object-cover object-bottom [mask-image:linear-gradient(transparent,#000_16%)] sm:aspect-[1800/960] sm:-mt-[clamp(20px,9vw,150px)]" />
       </section>
 
       {/* FIND */}
