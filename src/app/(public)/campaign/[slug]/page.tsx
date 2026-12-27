@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowDown, BadgeCheck, Eye, FlaskConical, Lock, MapPin, PauseCircle, Pencil, Users } from "lucide-react";
-import { isDemoPayments, site } from "@/config/site";
+import { isDemoPayments, isDirectPayments, site } from "@/config/site";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Avatar } from "@/components/ui/avatar";
@@ -13,7 +13,7 @@ import { ShareButtons } from "@/components/campaigns/share-buttons";
 import { SupportersList } from "@/components/campaigns/supporters-list";
 import { CampaignStatusBadge } from "@/components/campaigns/status-badge";
 import { categoryLabel } from "@/lib/campaign-labels";
-import { getPublicCampaign, trackCampaignEvent } from "@/lib/data/public";
+import { getCampaignPayout, getPublicCampaign, trackCampaignEvent } from "@/lib/data/public";
 import { campaignUrl, daysUntil, formatDate } from "@/lib/utils";
 import { formatMoney } from "@/lib/utils/money";
 import { fundingPercent, remainingAmount } from "@/lib/utils/progress";
@@ -36,12 +36,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   };
 }
 
-function closedReason(c: PublicCampaign, deadlineDays: number | null) {
+function closedReason(c: PublicCampaign, deadlineDays: number | null, noPayout: boolean) {
   if (c.is_demo && !isDemoPayments) return "This is an example list, so it can't receive contributions.";
   if (c.status === "completed") return "This list has ended. Thank you to everyone who gave!";
   if (c.status === "paused") return "Contributions are paused for now.";
   if (c.visibility === "private") return "Private lists can't receive contributions.";
   if (deadlineDays !== null && deadlineDays < 0) return "The contribution deadline has passed.";
+  if (noPayout) return `${c.organizer?.name ?? "The organizer"} hasn't added a mobile money number yet, so gifts can't be sent.`;
   return "Not accepting contributions.";
 }
 
@@ -56,7 +57,9 @@ export default async function CampaignPage({ params }: Props) {
   const target = Number(campaign.target_amount);
   // Example lists only take (simulated) contributions while the whole site is in demo mode.
   const exampleOnly = campaign.is_demo && !isDemoPayments;
-  const canContribute = campaign.accepts_contributions && !exampleOnly;
+  // In direct mode guests pay the organizer's own number, so a list without one can't take gifts yet.
+  const noPayout = isDirectPayments && campaign.accepts_contributions && !exampleOnly && !(await getCampaignPayout(slug));
+  const canContribute = campaign.accepts_contributions && !exampleOnly && !noPayout;
   const deadlineDays = campaign.deadline ? daysUntil(campaign.deadline) : null;
   const eventDays = campaign.event_date ? daysUntil(campaign.event_date) : null;
   const organizer = campaign.organizer?.name ?? "the organizer";
@@ -78,7 +81,7 @@ export default async function CampaignPage({ params }: Props) {
     )
   ) : (
     <p className="inline-flex items-center gap-2 rounded-md bg-sage px-4 py-3 text-sm font-medium text-leaf">
-      <PauseCircle className="size-4" aria-hidden /> {closedReason(campaign, deadlineDays)}
+      <PauseCircle className="size-4" aria-hidden /> {closedReason(campaign, deadlineDays, noPayout)}
     </p>
   );
 
@@ -91,7 +94,12 @@ export default async function CampaignPage({ params }: Props) {
               <Eye className="size-4" aria-hidden /> This is your list, as guests see it · <CampaignStatusBadge status={campaign.status} />
               {campaign.visibility !== "public" && <Badge tone="neutral"><Lock /> {campaign.visibility}</Badge>}
             </p>
-            <Button asChild size="sm" variant="secondary"><Link href={`/dashboard/campaigns/${campaign.id}`}><Pencil /> Manage</Link></Button>
+            <div className="flex flex-wrap items-center gap-2">
+              {noPayout && (
+                <Button asChild size="sm"><Link href={`/dashboard/campaigns/${campaign.id}/edit`}>Add your MoMo number to receive gifts</Link></Button>
+              )}
+              <Button asChild size="sm" variant="secondary"><Link href={`/dashboard/campaigns/${campaign.id}`}><Pencil /> Manage</Link></Button>
+            </div>
           </div>
         </div>
       )}
@@ -135,8 +143,8 @@ export default async function CampaignPage({ params }: Props) {
           </div>
           {isWishlist && canContribute && <p className="mt-3 text-sm text-muted">Give a whole gift or any part of one. You don&apos;t need an account.</p>}
         </div>
-        <div className="order-1 bg-wall md:order-2">
-          <SmartImage src={campaign.cover_image_url} alt={campaign.title} kind={campaign.campaign_type} eager className="aspect-[16/10] size-full md:aspect-auto md:min-h-[480px]" />
+        <div className="relative order-1 bg-wall md:order-2 md:min-h-[440px]">
+          <SmartImage src={campaign.cover_image_url} alt={campaign.title} kind={campaign.campaign_type} eager className="aspect-[16/10] w-full md:absolute md:inset-0 md:aspect-auto md:size-full" />
         </div>
       </section>
 
