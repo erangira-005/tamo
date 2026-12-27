@@ -17,17 +17,29 @@ export async function getPublicCampaign(slug: string): Promise<PublicCampaign | 
   return (data as unknown as PublicCampaign) ?? null;
 }
 
-export async function listPublicCampaigns(options: { type?: CampaignType | null; search?: string | null; limit?: number } = {}) {
+export async function listPublicCampaigns(
+  options: { type?: CampaignType | null; search?: string | null; limit?: number; atLeast?: number } = {},
+) {
   const supabase = await createClient();
-  const { data, error } = await supabase.rpc("list_public_campaigns", {
-    p_type: options.type ?? null,
-    p_search: options.search?.slice(0, 80) ?? null,
-    p_limit: options.limit ?? 24,
-    // Demo campaigns only appear while payments are simulated.
-    p_include_demo: site.paymentsMode === "demo",
-  });
-  if (error) throw new Error(error.message);
-  return (data as unknown as CampaignSummary[]) ?? [];
+  const fetchLists = async (includeDemo: boolean) => {
+    const { data, error } = await supabase.rpc("list_public_campaigns", {
+      p_type: options.type ?? null,
+      p_search: options.search?.slice(0, 80) ?? null,
+      p_limit: options.limit ?? 24,
+      p_include_demo: includeDemo,
+    });
+    if (error) throw new Error(error.message);
+    return (data as unknown as CampaignSummary[]) ?? [];
+  };
+  // Example lists normally appear only while payments are simulated.
+  const demoMode = site.paymentsMode === "demo";
+  const lists = await fetchLists(demoMode);
+  // While there are only a few real lists, top up with clearly labelled examples
+  // (they can't receive real money: the page, checkout and API all refuse it).
+  const wanted = options.atLeast ?? 0;
+  if (demoMode || lists.length >= wanted) return lists;
+  const examples = (await fetchLists(true)).filter((c) => c.is_demo);
+  return [...lists, ...examples.slice(0, wanted - lists.length)];
 }
 
 export async function getReceipt(reference: string): Promise<Receipt | null> {

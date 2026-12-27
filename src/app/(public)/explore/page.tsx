@@ -15,7 +15,7 @@ export const metadata: Metadata = { title: "Find a list" };
 export default async function ExplorePage({ searchParams }: { searchParams: Promise<{ type?: string; q?: string }> }) {
   const { type: rawType, q } = await searchParams;
   const type = rawType && rawType in campaignTypes ? (rawType as CampaignType) : null;
-  const campaigns = await listPublicCampaigns({ type, search: q, limit: 48 });
+  const campaigns = await listPublicCampaigns({ type, search: q, limit: 48, atLeast: q ? 0 : 3 });
 
   const tabs: { value: CampaignType | null; label: string }[] = [
     { value: null, label: "All" },

@@ -13,7 +13,7 @@ export const publicNav = [
 export async function SiteHeader() {
   const user = await getCurrentUser();
   return (
-    <header className="sticky top-0 z-40 border-b border-line/80 bg-cream/90 backdrop-blur-md">
+    <header className="sticky top-0 z-40 border-b border-line/80 bg-cream/90 backdrop-blur-md [body:has(#home-hero)_&]:border-wall [body:has(#home-hero)_&]:bg-wall/95">
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
         <Logo />
         <nav className="hidden items-center gap-7 md:flex" aria-label="Main">
