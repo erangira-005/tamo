@@ -23,12 +23,12 @@ const occasions = [
 const scene = (name: string) => `/images/impano/scenes/${name}.jpg`;
 
 export default async function HomePage() {
-  const featured = await listPublicCampaigns({ limit: 6 }).catch(() => []);
+  const featured = await listPublicCampaigns({ limit: 6, atLeast: 3 }).catch(() => []);
 
   return (
     <>
       {/* HERO */}
-      <section className="overflow-hidden bg-wall">
+      <section id="home-hero" className="overflow-hidden bg-wall">
         <div className="relative z-10 mx-auto max-w-6xl px-4 pt-8 text-center sm:px-6 md:pt-14">
           <h1 className="mx-auto max-w-3xl text-[44px] leading-[0.98] text-balance text-primary sm:text-6xl md:text-7xl">The gifts you&apos;d really love</h1>
           <p className="mx-auto mt-4 max-w-xl text-lg leading-relaxed text-ink/80">
