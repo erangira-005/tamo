@@ -21,9 +21,10 @@ export const brand = {
     mark: "Impano",
   },
   social: {
-    instagram: "https://instagram.com/",
-    x: "https://x.com/",
-    whatsapp: "https://wa.me/",
+    // Fill in real accounts (e.g. "https://instagram.com/impano.rw"); empty ones are hidden.
+    instagram: "",
+    x: "",
+    whatsapp: "",
   },
   colors: {
     primary: "#6D2331", // wine

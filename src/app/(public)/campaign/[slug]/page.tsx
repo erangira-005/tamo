@@ -143,29 +143,29 @@ export default async function CampaignPage({ params }: Props) {
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
         {/* WISHLIST */}
         {isWishlist && (
-          <section id="gifts" className="scroll-mt-20 py-12 md:py-16">
+          <section id="gifts" className="scroll-mt-20 py-10 md:py-12">
             <div className="flex flex-wrap items-end justify-between gap-2">
               <h2 className="text-3xl sm:text-4xl">{openWishes.length} {openWishes.length === 1 ? "gift" : "gifts"} still to give</h2>
               {givenWishes.length > 0 && <a href="#given" className="text-sm text-muted underline">{givenWishes.length} already given</a>}
             </div>
-            {featured && <div className="mt-8"><FeaturedGiftCard item={featured} currency={campaign.currency} slug={campaign.slug} canContribute={canContribute} /></div>}
+            {featured && <div className="mt-6"><FeaturedGiftCard item={featured} currency={campaign.currency} slug={campaign.slug} canContribute={canContribute} /></div>}
             {rest.length > 0 && (
               <>
-                <h3 className="serif mt-12 text-2xl">Also on the list</h3>
+                <h3 className="serif mt-10 text-2xl">Also on the list</h3>
                 <div className="mt-2 grid border-t border-line md:grid-cols-2 md:gap-x-10">
                   {rest.map((item) => <GiftRow key={item.id} item={item} currency={campaign.currency} slug={campaign.slug} canContribute={canContribute} />)}
                 </div>
               </>
             )}
             {givenWishes.length > 0 && (
-              <div id="given" className="mt-12 scroll-mt-20">
+              <div id="given" className="mt-10 scroll-mt-20">
                 <h3 className="serif text-2xl">Already given</h3>
                 <p className="mt-1 text-sm text-muted">Thank you. These are taken care of.</p>
                 <div className="mt-5 flex gap-4 overflow-x-auto pb-2">{givenWishes.map((item) => <GivenGift key={item.id} item={item} />)}</div>
               </div>
             )}
             {canContribute && (
-              <p className="mt-10 text-sm text-muted">
+              <p className="mt-8 text-sm text-muted">
                 Prefer not to pick? <Link href={`/campaign/${campaign.slug}/checkout`} className="font-semibold text-primary underline">Give towards the whole list</Link> and {organizer} decides.
               </p>
             )}
@@ -174,7 +174,7 @@ export default async function CampaignPage({ params }: Props) {
 
         {/* EVENT BUDGET */}
         {categories.length > 0 && (
-          <section className="py-12 md:py-16">
+          <section className="py-10 md:py-12">
             <h2 className="text-3xl sm:text-4xl">Where your contribution goes</h2>
             <p className="mt-2 text-muted">Give towards the whole day, or choose one part of the budget.</p>
             <div className="mt-6 border-t border-line">
@@ -185,7 +185,7 @@ export default async function CampaignPage({ params }: Props) {
 
         {/* PERSONAL GOAL: nothing else to list, so the goal itself is the focus */}
         {campaign.campaign_type === "personal_goal" && (
-          <section className="py-12 md:py-16">
+          <section className="py-10 md:py-12">
             <div className="rounded-lg border border-line bg-paper p-6 md:p-10">
               <h2 className="text-3xl">{formatMoney(remainingAmount(raised, target), campaign.currency)} still needed</h2>
               <ProgressBar percent={fundingPercent(raised, target)} size="lg" className="mt-5" />
@@ -214,12 +214,12 @@ export default async function CampaignPage({ params }: Props) {
       )}
 
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
-        <section className="py-12">
+        <section className="border-t border-line py-10">
           <h2 className="text-2xl sm:text-3xl">Everyone who&apos;s given {campaign.contributor_count > 0 && <span className="text-muted">({campaign.contributor_count})</span>}</h2>
-          <div className="mt-2 max-w-2xl"><SupportersList supporters={campaign.supporters} currency={campaign.currency} hideMessages={messages.length > 0} /></div>
+          <div className="mt-3 max-w-2xl"><SupportersList supporters={campaign.supporters} currency={campaign.currency} hideMessages={messages.length > 0} /></div>
         </section>
 
-        <section className="flex flex-col justify-between gap-5 border-t border-line py-12 sm:flex-row sm:items-center">
+        <section className="flex flex-col justify-between gap-5 border-t border-line py-10 sm:flex-row sm:items-center">
           <div>
             <h2 className="text-2xl sm:text-3xl">Who else would like to be part of this?</h2>
             <p className="mt-1 text-muted">A few people giving a little each often does it.</p>

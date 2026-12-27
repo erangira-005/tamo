@@ -8,10 +8,9 @@ import { formatDate } from "@/lib/utils";
 export function SupportersList({ supporters, currency, hideMessages }: { supporters: PublicSupporter[]; currency: string; hideMessages?: boolean }) {
   if (supporters.length === 0) {
     return (
-      <div className="rounded-lg bg-blush p-6 text-center text-sm text-muted">
-        <Heart className="mx-auto mb-2 size-5 text-primary" aria-hidden />
-        Be the first to show your support.
-      </div>
+      <p className="flex items-center gap-2 text-muted">
+        <Heart className="size-4 shrink-0 text-primary" aria-hidden /> Nobody yet. Be the first to give.
+      </p>
     );
   }
   return (

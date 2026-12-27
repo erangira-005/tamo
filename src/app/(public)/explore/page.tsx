@@ -10,7 +10,7 @@ import { listPublicCampaigns } from "@/lib/data/public";
 import { cn } from "@/lib/utils";
 import type { CampaignType } from "@/types";
 
-export const metadata: Metadata = { title: "Explore campaigns" };
+export const metadata: Metadata = { title: "Find a list" };
 
 export default async function ExplorePage({ searchParams }: { searchParams: Promise<{ type?: string; q?: string }> }) {
   const { type: rawType, q } = await searchParams;
@@ -30,12 +30,12 @@ export default async function ExplorePage({ searchParams }: { searchParams: Prom
   };
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6">
-      <h1 className="text-4xl text-primary-dark">Explore campaigns</h1>
-      <p className="mt-2 text-muted">Public campaigns from organizers on Impano. Unlisted and private campaigns never appear here.</p>
+    <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6 md:py-12">
+      <h1 className="text-4xl text-primary-dark">Find a list</h1>
+      <p className="mt-2 text-muted">Search by name or occasion. Only lists their organizers made public appear here.</p>
 
       <div className="mt-8 flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-        <nav className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 md:mx-0 md:px-0" aria-label="Campaign type">
+        <nav className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 md:mx-0 md:px-0" aria-label="Kind of list">
           {tabs.map((t) => (
             <Link key={t.label} href={href(t.value)} aria-current={type === t.value ? "page" : undefined}
               className={cn("rounded-full border px-4 py-2 text-sm font-semibold whitespace-nowrap transition-colors",
@@ -46,7 +46,7 @@ export default async function ExplorePage({ searchParams }: { searchParams: Prom
         </nav>
         <form action="/explore" className="flex gap-2 md:w-80" role="search">
           {type && <input type="hidden" name="type" value={type} />}
-          <label htmlFor="q" className="sr-only">Search campaigns</label>
+          <label htmlFor="q" className="sr-only">Search lists</label>
           <div className="relative flex-1">
             <Search className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-muted" aria-hidden />
             <Input id="q" name="q" defaultValue={q} placeholder="Search by title" className="h-11 pl-10" />
@@ -60,8 +60,8 @@ export default async function ExplorePage({ searchParams }: { searchParams: Prom
           {campaigns.map((c) => <CampaignCard key={c.slug} campaign={c} />)}
         </div>
       ) : (
-        <EmptyState className="mt-10" icon={SearchX} title="No campaigns found"
-          description={q ? `Nothing matches “${q}”. Try another word.` : "There are no public campaigns of this type yet."}
+        <EmptyState className="mt-10" icon={SearchX} title="No lists found"
+          description={q ? `Nothing matches “${q}”. Try another word.` : "There are no public lists of this kind yet."}
           action={<Button asChild variant="secondary"><Link href="/explore">Clear filters</Link></Button>} />
       )}
     </div>

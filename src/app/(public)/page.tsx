@@ -1,7 +1,6 @@
 /* eslint-disable @next/next/no-img-element -- local, pre-sized scene images */
 import Link from "next/link";
 import { ArrowRight, Check, Search } from "lucide-react";
-import { brand } from "@/config/brand";
 import { isDirectPayments, site } from "@/config/site";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -43,7 +42,9 @@ export default async function HomePage() {
             </Button>
           </div>
         </div>
-        <img src={scene("hero")} alt="" className="mx-auto mt-10 block aspect-[16/9] w-full max-w-6xl object-cover sm:aspect-[16/7]" />
+        <div className="mx-auto mt-10 max-w-6xl px-4 sm:px-6">
+          <img src={scene("hero")} alt="" className="block aspect-[4/3] w-full rounded-t-lg object-cover sm:aspect-[16/7]" />
+        </div>
       </section>
 
       {/* FIND */}
@@ -59,12 +60,12 @@ export default async function HomePage() {
       </section>
 
       {/* HOW IT WORKS */}
-      <section id="how-it-works" className="mx-auto max-w-6xl scroll-mt-20 px-4 py-16 sm:px-6 md:py-20">
+      <section id="how-it-works" className="mx-auto max-w-6xl scroll-mt-20 px-4 py-12 sm:px-6 md:py-16">
         <h2 className="text-3xl sm:text-4xl">Three steps, about five minutes</h2>
-        <ol className="mt-10 grid gap-8 md:grid-cols-3">
+        <ol className="mt-8 grid gap-6 md:grid-cols-3 md:gap-8">
           {[
             { title: "Choose what you'd love", text: "Add gifts with a price, split a wedding budget into parts, or set a goal like a trip or school fees.", image: "shelf" },
-            { title: "Send one link", text: "Every list has its own page with your photo and story. It opens straight from WhatsApp, and guests don't need an account.", image: "groupgift" },
+            { title: "Send one link", text: "Every list has its own page with your photo and story. It opens straight from WhatsApp, and guests don't need an account.", image: "journey" },
             {
               title: "It really happens",
               text: isDirectPayments
@@ -73,18 +74,20 @@ export default async function HomePage() {
               image: "festive",
             },
           ].map((step, i) => (
-            <li key={step.title}>
-              <img src={scene(step.image)} alt="" className="aspect-[4/3] w-full rounded-lg object-cover" />
-              <p className="mt-4 text-sm font-semibold text-primary">Step {i + 1}</p>
+            <li key={step.title} className="grid grid-cols-[112px_1fr] items-start gap-4 md:block">
+              <img src={scene(step.image)} alt="" className="aspect-square w-full rounded-lg object-cover md:aspect-[4/3]" />
+              <div>
+              <p className="text-sm font-semibold text-primary md:mt-4">Step {i + 1}</p>
               <h3 className="mt-1 text-lg font-semibold">{step.title}</h3>
               <p className="mt-1.5 text-muted">{step.text}</p>
+              </div>
             </li>
           ))}
         </ol>
       </section>
 
       {/* OCCASIONS */}
-      <section className="mx-auto max-w-6xl px-4 pb-16 sm:px-6 md:pb-20">
+      <section className="mx-auto max-w-6xl px-4 pb-12 sm:px-6 md:pb-16">
         <h2 className="text-3xl sm:text-4xl">Whatever you&apos;re celebrating</h2>
         <p className="mt-3 max-w-xl text-muted">Big days, small ones and fresh starts. If people are asking what to bring, you&apos;ve got a reason to make a list.</p>
         <div className="mt-8 grid grid-cols-2 gap-4 sm:gap-5 md:grid-cols-4">
@@ -101,8 +104,8 @@ export default async function HomePage() {
 
       {/* GROUP GIFT */}
       <section className="bg-leaf text-[#eef1e8]">
-        <div className="mx-auto grid max-w-6xl items-center gap-10 px-4 py-16 sm:px-6 md:grid-cols-2 md:py-20">
-          <img src={scene("groupgift")} alt="" className="aspect-[6/6.6] w-full rounded-lg object-cover" />
+        <div className="mx-auto grid max-w-6xl items-center gap-8 px-4 py-12 sm:px-6 md:grid-cols-2 md:gap-12 md:py-16">
+          <img src={scene("groupgift")} alt="" className="aspect-[4/3] w-full rounded-lg object-cover" />
           <div>
             <h2 className="text-3xl text-white sm:text-[40px]">Nobody has to buy the fridge alone</h2>
             <p className="mt-4 text-[#cfdacb]">
@@ -125,12 +128,12 @@ export default async function HomePage() {
 
       {/* FEATURED */}
       {featured.length > 0 && (
-        <section className="mx-auto max-w-6xl px-4 py-16 sm:px-6 md:py-20">
+        <section className="mx-auto max-w-6xl px-4 py-12 sm:px-6 md:py-16">
           <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
             <h2 className="text-3xl sm:text-4xl">Lists people are sharing</h2>
             <Button asChild variant="secondary"><Link href="/explore">See all <ArrowRight /></Link></Button>
           </div>
-          <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {featured.map((c) => <CampaignCard key={c.slug} campaign={c} />)}
           </div>
         </section>
@@ -138,7 +141,7 @@ export default async function HomePage() {
 
       {/* TRUST */}
       <section className="border-t border-line bg-paper">
-        <div className="mx-auto grid max-w-6xl gap-10 px-4 py-16 sm:px-6 md:grid-cols-[1fr_1.2fr] md:py-20">
+        <div className="mx-auto grid max-w-6xl gap-8 px-4 py-12 sm:px-6 md:grid-cols-[1fr_1.2fr] md:gap-10 md:py-16">
           <div>
             <h2 className="text-3xl sm:text-4xl">You&apos;ll always know where your money is</h2>
             <p className="mt-4 text-muted">Giving online should feel as certain as handing it over in an envelope.</p>
@@ -168,12 +171,14 @@ export default async function HomePage() {
 
       {/* CTA */}
       <section className="bg-wall">
-        <div className="mx-auto max-w-6xl px-4 py-20 text-center sm:px-6">
+        <div className="mx-auto max-w-6xl px-4 py-14 text-center sm:px-6 md:py-16">
           <h2 className="mx-auto max-w-2xl text-4xl text-primary sm:text-5xl">What would you put on yours?</h2>
-          <Button asChild size="lg" className="mt-8"><Link href="/dashboard/campaigns/new">Create your list</Link></Button>
-          <p className="mt-6 flex flex-wrap items-center justify-center gap-x-2 text-sm text-ink/70">
-            <Check className="size-4" aria-hidden /> Free to create · Guests don&apos;t need an account · {brand.meaning}
-          </p>
+          <Button asChild size="lg" className="mt-7"><Link href="/dashboard/campaigns/new">Create your list</Link></Button>
+          <ul className="mt-5 flex flex-wrap justify-center gap-x-5 gap-y-1 text-sm text-ink/70">
+            {["Free to create", "Guests don't need an account"].map((t) => (
+              <li key={t} className="flex items-center gap-1.5"><Check className="size-4" aria-hidden />{t}</li>
+            ))}
+          </ul>
         </div>
       </section>
     </>

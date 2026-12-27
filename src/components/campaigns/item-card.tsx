@@ -20,9 +20,9 @@ const numbers = (item: PublicCampaignItem) => {
 export function FeaturedGiftCard({ item, currency, slug, canContribute }: ItemProps) {
   const { raised, target, remaining, percent } = numbers(item);
   return (
-    <article className="grid overflow-hidden rounded-lg border border-line bg-paper md:grid-cols-[1.15fr_1fr]">
-      <SmartImage src={item.image_url} alt={item.title} kind="item" className="aspect-[4/3] w-full md:aspect-auto md:h-full" />
-      <div className="flex flex-col justify-center p-6 md:p-10">
+    <article className="grid overflow-hidden rounded-lg border border-line bg-paper md:grid-cols-2">
+      <SmartImage src={item.image_url} alt={item.title} kind="item" className="aspect-[4/3] w-full" />
+      <div className="flex flex-col justify-center p-6 md:p-8 lg:p-10">
         <p className="text-sm font-semibold text-primary">{percent > 0 ? `${percent}% there` : "Most wanted"}</p>
         <h3 className="serif mt-2 text-3xl md:text-[34px]">{item.title}</h3>
         {item.description && <p className="mt-2 text-muted italic">“{item.description}”</p>}
