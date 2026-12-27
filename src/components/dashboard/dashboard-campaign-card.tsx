@@ -16,7 +16,7 @@ export function DashboardCampaignCard({ campaign }: { campaign: CampaignWithProg
   const percent = fundingPercent(campaign.raised_amount, Number(campaign.target_amount));
   return (
     <article className="flex flex-col overflow-hidden rounded-[var(--radius-card)] border border-line bg-paper shadow-[var(--shadow-soft)]">
-      <div className="relative aspect-[16/8]">
+      <div className="relative aspect-[16/8] overflow-hidden">
         <SmartImage src={campaign.cover_image_url} alt="" kind={type} className="size-full" />
         <div className="absolute top-3 left-3 flex gap-1.5">
           <CampaignStatusBadge status={campaign.status as CampaignStatus} />
