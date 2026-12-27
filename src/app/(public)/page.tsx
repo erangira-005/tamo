@@ -87,7 +87,8 @@ export default async function HomePage() {
       </section>
 
       {/* OCCASIONS */}
-      <section className="mx-auto max-w-6xl px-4 pb-12 sm:px-6 md:pb-16">
+      <section className="border-y border-line bg-paper">
+        <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6 md:py-16">
         <h2 className="text-3xl sm:text-4xl">Whatever you&apos;re celebrating</h2>
         <p className="mt-3 max-w-xl text-muted">Big days, small ones and fresh starts. If people are asking what to bring, you&apos;ve got a reason to make a list.</p>
         <div className="mt-8 grid grid-cols-2 gap-4 sm:gap-5 md:grid-cols-4">
@@ -100,12 +101,13 @@ export default async function HomePage() {
             </Link>
           ))}
         </div>
+        </div>
       </section>
 
       {/* GROUP GIFT */}
       <section className="bg-leaf text-[#eef1e8]">
         <div className="mx-auto grid max-w-6xl items-center gap-8 px-4 py-12 sm:px-6 md:grid-cols-2 md:gap-12 md:py-16">
-          <img src={scene("groupgift")} alt="" className="aspect-[4/3] w-full rounded-lg object-cover" />
+          <img src={scene("groupgift")} alt="" className="aspect-[4/3] w-full rounded-lg object-cover md:aspect-square" />
           <div>
             <h2 className="text-3xl text-white sm:text-[40px]">Nobody has to buy the fridge alone</h2>
             <p className="mt-4 text-[#cfdacb]">
@@ -133,7 +135,7 @@ export default async function HomePage() {
             <h2 className="text-3xl sm:text-4xl">Lists people are sharing</h2>
             <Button asChild variant="secondary"><Link href="/explore">See all <ArrowRight /></Link></Button>
           </div>
-          <div className="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {featured.map((c) => <CampaignCard key={c.slug} campaign={c} />)}
           </div>
         </section>
@@ -171,9 +173,9 @@ export default async function HomePage() {
 
       {/* CTA */}
       <section className="bg-wall">
-        <div className="mx-auto max-w-6xl px-4 py-14 text-center sm:px-6 md:py-16">
+        <div className="mx-auto max-w-6xl px-4 py-12 text-center sm:px-6 md:py-16">
           <h2 className="mx-auto max-w-2xl text-4xl text-primary sm:text-5xl">What would you put on yours?</h2>
-          <Button asChild size="lg" className="mt-7"><Link href="/dashboard/campaigns/new">Create your list</Link></Button>
+          <Button asChild size="lg" className="mt-8"><Link href="/dashboard/campaigns/new">Create your list</Link></Button>
           <ul className="mt-5 flex flex-wrap justify-center gap-x-5 gap-y-1 text-sm text-ink/70">
             {["Free to create", "Guests don't need an account"].map((t) => (
               <li key={t} className="flex items-center gap-1.5"><Check className="size-4" aria-hidden />{t}</li>
