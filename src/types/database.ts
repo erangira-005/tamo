@@ -542,6 +542,37 @@ export type Database = {
         Args: { p_slug: string };
         Returns: Json;
       };
+      server_gift_alert: {
+        Args: { p_server_secret: string; p_reference: string };
+        Returns: {
+          owner_id: string; owner_name: string | null; owner_email: string | null; owner_phone: string | null; payout_number: string | null;
+          wants_alerts: boolean; wants_email: boolean; campaign_title: string; gift_title: string | null; giver: string;
+          amount: number; currency: string; contribution_id: string;
+        }[];
+      };
+      server_pending_reminders: {
+        Args: { p_server_secret: string };
+        Returns: {
+          owner_id: string; owner_name: string | null; owner_email: string | null; owner_phone: string | null; payout_number: string | null;
+          wants_email: boolean; pending_count: number;
+        }[];
+      };
+      server_log_alert: {
+        Args: { p_server_secret: string; p_owner: string; p_contribution: string; p_kind: string; p_channel: string; p_ok: boolean; p_detail: string };
+        Returns: undefined;
+      };
+      server_issue_payout_code: {
+        Args: { p_server_secret: string; p_user: string; p_phone: string };
+        Returns: string;
+      };
+      verify_payout_code: {
+        Args: { p_phone: string; p_code: string };
+        Returns: boolean;
+      };
+      payout_number_verified: {
+        Args: { p_phone: string };
+        Returns: boolean;
+      };
       get_payment_status: {
         Args: { p_reference: string };
         Returns: Json;

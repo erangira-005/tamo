@@ -30,7 +30,8 @@ const SUPABASE_STUB = `
     encrypted_password text, email_confirmed_at timestamptz,
     raw_app_meta_data jsonb, raw_user_meta_data jsonb,
     created_at timestamptz, updated_at timestamptz,
-    confirmation_token text, recovery_token text, email_change_token_new text, email_change text
+    confirmation_token text, recovery_token text, email_change_token_new text, email_change text,
+    phone text, phone_confirmed_at timestamptz
   );
   create function auth.uid() returns uuid language sql stable as $$
     select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid

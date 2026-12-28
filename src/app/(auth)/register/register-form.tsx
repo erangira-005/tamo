@@ -7,6 +7,8 @@ import { Button } from "@/components/ui/button";
 import { Field, Input } from "@/components/ui/input";
 import { register, type AuthState } from "../actions";
 import { FormAlert, PasswordInput } from "../auth-form-parts";
+import { PhoneSignIn } from "../phone-sign-in";
+import { phoneSignInEnabled } from "@/config/site";
 
 export function RegisterForm() {
   const [state, action, pending] = useActionState<AuthState, FormData>(register, {});
@@ -25,7 +27,13 @@ export function RegisterForm() {
     <>
       <h1 className="text-3xl text-primary-dark">Create your account</h1>
       <p className="mt-2 text-muted">Start your first campaign in minutes. It&apos;s free.</p>
-      <form action={action} className="mt-8 space-y-4" noValidate>
+      {phoneSignInEnabled && (
+        <div className="mt-8">
+          <PhoneSignIn mode="register" />
+          <p className="mt-6 flex items-center gap-3 text-xs font-semibold tracking-wide text-muted uppercase"><span className="h-px flex-1 bg-line" />or with email<span className="h-px flex-1 bg-line" /></p>
+        </div>
+      )}
+      <form action={action} className={phoneSignInEnabled ? "mt-6 space-y-4" : "mt-8 space-y-4"} noValidate>
         {state.error && <FormAlert tone="error">{state.error}</FormAlert>}
         <Field label="Full name" htmlFor="full_name" error={fe.full_name}>
           <Input id="full_name" name="full_name" autoComplete="name" required defaultValue={state.values?.full_name} aria-invalid={Boolean(fe.full_name)} />

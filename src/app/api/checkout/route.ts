@@ -1,10 +1,11 @@
-import { NextResponse } from "next/server";
+import { after, NextResponse } from "next/server";
 import { checkoutSchema } from "@/lib/validations/checkout";
 import { getCampaignPayout, getPublicCampaign } from "@/lib/data/public";
 import { getProviderForMethod } from "@/lib/payments/registry";
 import { CheckoutError, startCheckout } from "@/lib/payments/service";
 import { supabasePaymentStore } from "@/lib/payments/supabase-store";
 import { clientIp, rateLimit } from "@/lib/rate-limit";
+import { alertNewGift } from "@/lib/notify/alerts";
 
 /**
  * POST /api/checkout
@@ -45,6 +46,9 @@ export async function POST(request: Request) {
 
   try {
     const result = await startCheckout(parsed.data, { store: supabasePaymentStore, provider });
+    // Direct payments: tell the organizer to check their MoMo and confirm.
+    // Runs after the response, so the guest never waits for the SMS.
+    if (provider?.name === "direct") after(() => alertNewGift(result.reference));
     return NextResponse.json(result);
   } catch (error) {
     if (error instanceof CheckoutError) {
