@@ -53,6 +53,8 @@ export interface CampaignPayout {
   method: "mtn_momo" | "airtel_money";
   number: string;
   name: string;
+  /** The organizer proved this number is theirs with an SMS code. */
+  verified?: boolean;
 }
 
 /** Where guests send money in direct mode (null if the organizer hasn't set it). */

@@ -3,7 +3,7 @@
 import { useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowLeft, ArrowRight, Check, CheckCircle2, CircleDashed, CreditCard, FlaskConical, Smartphone, XCircle } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, CheckCircle2, CircleDashed, CreditCard, FlaskConical, ShieldCheck, Smartphone, XCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Field, Input, Textarea } from "@/components/ui/input";
 import { SwitchRow } from "@/components/ui/switch";
@@ -34,6 +34,8 @@ export interface CampaignPayout {
   method: "mtn_momo" | "airtel_money";
   number: string; // +2507XXXXXXXX
   name: string;
+  /** The organizer proved this number is theirs with an SMS code. */
+  verified?: boolean;
 }
 
 /** +250781234567 -> 078 123 4567 */
@@ -313,6 +315,9 @@ export function CheckoutFlow({ campaign, initialItemId, initialAmount, demoMode,
                   <div>
                     <p className="figure text-2xl font-bold tracking-wide">{displayPhone(payout.number)}</p>
                     <p className="text-sm text-muted">{payout.name}</p>
+                    {payout.verified && (
+                      <p className="mt-1 inline-flex items-center gap-1 text-xs font-semibold text-success"><ShieldCheck className="size-3.5" aria-hidden /> Number verified by Impano</p>
+                    )}
                   </div>
                   <Button type="button" size="sm" variant="secondary" onClick={async () => {
                     try { await navigator.clipboard.writeText(payout.number.replace(/^\+250/, "0")); setCopied(true); setTimeout(() => setCopied(false), 2000); } catch { /* long-press to copy */ }

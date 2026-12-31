@@ -55,3 +55,8 @@ export const site = {
 
 export const isDemoPayments = site.paymentsMode === "demo";
 export const isDirectPayments = site.paymentsMode === "direct";
+/**
+ * Phone sign-in (one-time code by SMS). Turn on with NEXT_PUBLIC_PHONE_SIGNIN=true
+ * once Supabase's Phone provider and "Send SMS" hook are set up (see .env.example).
+ */
+export const phoneSignInEnabled = process.env.NEXT_PUBLIC_PHONE_SIGNIN === "true";

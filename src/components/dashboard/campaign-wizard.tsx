@@ -12,6 +12,7 @@ import { SmartImage } from "@/components/ui/smart-image";
 import { Badge } from "@/components/ui/badge";
 import { FundingSummary } from "@/components/campaigns/funding-summary";
 import { ImageUpload } from "./image-upload";
+import { PayoutVerify } from "./payout-verify";
 import { saveCampaign } from "@/app/dashboard/campaigns/actions";
 import { campaignTypes, categoryLabel, eventCategories, visibilityLabels } from "@/lib/campaign-labels";
 import { campaignBasicsSchema, campaignFormSchema, campaignSettingsSchema, computeCampaignTarget, fieldErrors } from "@/lib/validations/campaign";
@@ -354,6 +355,7 @@ export function CampaignWizard({ userId, initial, campaignId, isPublished }: {
                   <Field label="Mobile money number" htmlFor="payout_number" error={err("payout_number")}>
                     <Input id="payout_number" type="tel" inputMode="tel" placeholder="078 123 4567" value={v.payout_number}
                       onChange={(e) => set("payout_number", e.target.value)} aria-invalid={Boolean(err("payout_number"))} />
+                    <PayoutVerify number={v.payout_number} />
                   </Field>
                   <Field label="Name on this number" htmlFor="payout_name" error={err("payout_name")} className="sm:col-span-2"
                     hint="Exactly as it appears when someone sends money to it, so guests know they've got the right person.">

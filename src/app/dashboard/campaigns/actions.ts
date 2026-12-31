@@ -5,6 +5,7 @@ import { requireUser } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { uniqueSlug } from "@/lib/utils";
 import { isDirectPayments } from "@/config/site";
+import { smsConfigured } from "@/lib/notify/channels";
 import { campaignFormSchema, computeCampaignTarget, fieldErrors, hasPayoutDetails, type CampaignFormInput } from "@/lib/validations/campaign";
 import type { CampaignStatus } from "@/types";
 
@@ -55,6 +56,16 @@ export async function saveCampaign(input: CampaignFormInput, campaignId?: string
       ok: false,
       error: "Add the mobile money number guests should send contributions to.",
       fieldErrors: { payout_number: "Needed before you publish" },
+    };
+  }
+
+  // Once SMS is set up, the number must be proven to belong to the organizer.
+  if (isDirectPayments && data.publish && data.visibility !== "private" && smsConfigured()
+      && !(await numberVerified(supabase, fields.payout_number))) {
+    return {
+      ok: false,
+      error: "Confirm your mobile money number with the code we text you before publishing.",
+      fieldErrors: { payout_number: "Confirm this number with the code we text you" },
     };
   }
 
@@ -137,6 +148,10 @@ export async function setCampaignStatus(campaignId: string, status: CampaignStat
   if (isDirectPayments && status === "active" && !hasPayoutDetails(campaign) && campaign.visibility !== "private") {
     return { ok: false, error: "Add where guests should send money (Edit → Settings) before publishing." };
   }
+  if (isDirectPayments && status === "active" && campaign.visibility !== "private" && smsConfigured()
+      && !(await numberVerified(supabase, campaign.payout_number))) {
+    return { ok: false, error: "Confirm your mobile money number first (Edit → Settings → Text me a code)." };
+  }
   if (!allowedTransitions[campaign.status]?.includes(status)) {
     return { ok: false, error: `A ${campaign.status} campaign can't be changed to ${status}.` };
   }
@@ -162,4 +177,10 @@ function friendlyDbError(message?: string) {
   if (/no longer be edited/i.test(message)) return "This campaign can no longer be edited.";
   if (/link cannot change/i.test(message)) return "The campaign link can't change after publishing.";
   return "Something went wrong. Please try again.";
+}
+
+async function numberVerified(supabase: Awaited<ReturnType<typeof createClient>>, phone: string | null) {
+  if (!phone) return false;
+  const { data } = await supabase.rpc("payout_number_verified", { p_phone: phone });
+  return Boolean(data);
 }
