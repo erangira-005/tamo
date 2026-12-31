@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { Bell, CheckCheck, HandCoins, ShieldAlert } from "lucide-react";
 import { requireUser } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
@@ -8,7 +7,7 @@ import { PageHeader } from "@/components/dashboard/page-header";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty-state";
-import { markNotificationsRead } from "./actions";
+import { markNotificationsRead, openNotification } from "./actions";
 
 export const metadata: Metadata = { title: "Notifications" };
 
@@ -41,7 +40,13 @@ export default async function NotificationsPage() {
                     <p className="text-xs text-muted">{formatDateTime(n.created_at)}</p>
                   </div>
                   <p className="mt-0.5 text-sm text-ink/80">{n.message}</p>
-                  {n.link?.startsWith("/") && <Link href={n.link} className="mt-1 inline-block text-sm font-semibold text-primary hover:underline">View</Link>}
+                  {n.link?.startsWith("/") && (
+                    <form action={openNotification} className="mt-1">
+                      <input type="hidden" name="id" value={n.id} />
+                      <input type="hidden" name="link" value={n.link} />
+                      <button type="submit" className="text-sm font-semibold text-primary hover:underline">View</button>
+                    </form>
+                  )}
                 </div>
               </div>
             );
