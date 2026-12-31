@@ -1,4 +1,5 @@
 import "server-only";
+import nodemailer from "nodemailer";
 
 /**
  * Sending SMS and email.
@@ -14,14 +15,17 @@ import "server-only";
  *   PINDO_API_TOKEN   your Pindo API token
  *   SMS_SENDER_ID     the sender name shown on the phone (default "Impano";
  *                     must be approved in your Pindo account)
- *   RESEND_API_KEY    your Resend API key
- *   EMAIL_FROM        e.g. "Impano <hello@impano.rw>" (a domain verified in Resend)
+ * Email: Resend if RESEND_API_KEY is set, otherwise any SMTP server, such as
+ * a free Gmail account with an app password (about 500 emails a day):
+ *   SMTP_HOST=smtp.gmail.com  SMTP_PORT=465  SMTP_USER=you@gmail.com  SMTP_PASS=<app password>
+ *   EMAIL_FROM        e.g. "Impano <you@gmail.com>"
  */
 
 export type SendResult = { ok: boolean; channel: "sms" | "email" | "none"; detail?: string };
 
 export const smsConfigured = () => Boolean(process.env.PINDO_API_TOKEN);
-export const emailConfigured = () => Boolean(process.env.RESEND_API_KEY && process.env.EMAIL_FROM);
+const smtpConfigured = () => Boolean(process.env.SMTP_HOST && process.env.SMTP_USER && process.env.SMTP_PASS);
+export const emailConfigured = () => Boolean(process.env.EMAIL_FROM && (process.env.RESEND_API_KEY || smtpConfigured()));
 
 /** Send one SMS. `to` must be in +2507XXXXXXXX form. Never throws. */
 export async function sendSms(to: string, text: string): Promise<SendResult> {
@@ -46,7 +50,8 @@ export async function sendSms(to: string, text: string): Promise<SendResult> {
 export async function sendEmail(to: string, subject: string, text: string): Promise<SendResult> {
   const key = process.env.RESEND_API_KEY;
   const from = process.env.EMAIL_FROM;
-  if (!key || !from) return { ok: false, channel: "none", detail: "Email not configured" };
+  if (!from || (!key && !smtpConfigured())) return { ok: false, channel: "none", detail: "Email not configured" };
+  if (!key) return sendSmtp(from, to, subject, text);
   try {
     const response = await fetch("https://api.resend.com/emails", {
       method: "POST",
@@ -58,5 +63,23 @@ export async function sendEmail(to: string, subject: string, text: string): Prom
     return { ok: true, channel: "email" };
   } catch (error) {
     return { ok: false, channel: "email", detail: error instanceof Error ? error.message : "Email failed" };
+  }
+}
+
+async function sendSmtp(from: string, to: string, subject: string, text: string): Promise<SendResult> {
+  try {
+    const port = Number(process.env.SMTP_PORT || 465);
+    const transport = nodemailer.createTransport({
+      host: process.env.SMTP_HOST,
+      port,
+      secure: port === 465,
+      auth: { user: process.env.SMTP_USER, pass: process.env.SMTP_PASS },
+      connectionTimeout: 10_000,
+      socketTimeout: 15_000,
+    });
+    await transport.sendMail({ from, to, subject, text });
+    return { ok: true, channel: "email" };
+  } catch (error) {
+    return { ok: false, channel: "email", detail: error instanceof Error ? error.message.slice(0, 200) : "SMTP failed" };
   }
 }

@@ -325,7 +325,7 @@ export function CheckoutFlow({ campaign, initialItemId, initialAmount, demoMode,
                 </div>
                 <ol className="mt-4 list-decimal space-y-1 pl-5 text-sm text-ink/85">
                   <li>Open your mobile money and send <strong>{amount ? money(amount) : ""}</strong> to the number above.</li>
-                  <li>Check the name shown before you confirm: it should be <strong>{payout.name}</strong>.</li>
+                  <li>Before you confirm, MoMo shows who receives the money. It must say <strong>{payout.name}</strong>. <span className="font-semibold text-danger">If it shows a different name, cancel and don&apos;t send.</span></li>
                   <li>Come back here and tick the box below.</li>
                 </ol>
                 <label className="mt-4 flex cursor-pointer items-start gap-3 rounded-md bg-paper px-4 py-3 text-sm font-semibold">

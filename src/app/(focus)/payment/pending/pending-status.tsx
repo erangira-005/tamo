@@ -3,15 +3,16 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Loader2, RefreshCw, Smartphone } from "lucide-react";
+import { Loader2, MessageCircle, RefreshCw, Smartphone } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 /**
  * Polls the SERVER for the payment status (the server asks the provider).
  * Stops after a few minutes and offers a manual check instead.
  */
-export function PendingStatus({ reference, campaignSlug, campaignTitle, isDemo, isDirect = false }: {
+export function PendingStatus({ reference, campaignSlug, campaignTitle, isDemo, isDirect = false, whatsapp = null }: {
   reference: string; campaignSlug: string; campaignTitle: string; isDemo: boolean; isDirect?: boolean;
+  whatsapp?: { href: string; name: string } | null;
 }) {
   const router = useRouter();
   const [checking, setChecking] = useState(false);
@@ -56,7 +57,7 @@ export function PendingStatus({ reference, campaignSlug, campaignTitle, isDemo, 
       <h1 className="mt-5 text-2xl text-primary-dark">{isDirect ? "Thank you! Waiting for the organizer" : "Waiting for confirmation"}</h1>
       <p className="mt-2 text-muted">
         {isDirect ? (
-          <>We&apos;ve told the organizer of <strong className="text-ink">{campaignTitle}</strong> that you sent your contribution. It will show on the page as soon as they confirm they received it.</>
+          <>The organizer of <strong className="text-ink">{campaignTitle}</strong> can now see your gift in their Impano account. It shows on the list as soon as they confirm it arrived.</>
         ) : (
           <>Your contribution to <strong className="text-ink">{campaignTitle}</strong> is being processed. If you received a prompt on your phone, approve it to finish.</>
         )}
@@ -68,6 +69,15 @@ export function PendingStatus({ reference, campaignSlug, campaignTitle, isDemo, 
       )}
       <p className="mt-4 font-mono text-xs text-muted">Reference: {reference}</p>
       <p className="mt-2 text-xs text-muted" aria-live="polite">{note ?? (attempts >= maxAttempts ? "Still pending. You can check again, or come back to this page later." : "This page updates automatically.")}</p>
+      {whatsapp && (
+        <div className="mt-6 rounded-lg border border-line bg-paper p-4 text-left">
+          <p className="text-sm font-semibold text-ink">Help it get confirmed faster</p>
+          <p className="mt-1 text-sm text-muted">Send {whatsapp.name} a quick WhatsApp so they know to check their MoMo. The message is written for you.</p>
+          <Button asChild size="lg" variant="leaf" className="mt-3 w-full">
+            <a href={whatsapp.href} target="_blank" rel="noopener noreferrer"><MessageCircle /> Tell {whatsapp.name} on WhatsApp</a>
+          </Button>
+        </div>
+      )}
       <div className="mt-8 flex flex-col gap-3">
         <Button size="lg" variant="secondary" onClick={() => { setAttempts(0); void check(); }} loading={checking}><RefreshCw /> Check status now</Button>
         <Button asChild size="lg" variant="ghost"><Link href={`/campaign/${campaignSlug}`}>Back to the list</Link></Button>
